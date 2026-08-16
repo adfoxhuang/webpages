@@ -66,11 +66,14 @@
         .btn-title { background: #673ab7; }
         .btn-export { background: #27ae60; }
         .btn-theme { background: #555555; }
+        .edit-col { width: 60px; text-align: center; }
+        .btn-edit { background: transparent; color: var(--text-main); padding: 2px 5px; font-size: 16px; border: none; }
+        .btn-save { background: transparent; color: #e67e22; padding: 2px 5px; font-size: 16px; border: none; }
         button:hover { opacity: 0.8; transform: translateY(-2px); }
 
         /* 表格容器與寬度控制 */
         .table-container { 
-            width: 500px; background: var(--bg-table); border-radius: 16px;
+            width: 600px; background: var(--bg-table); border-radius: 16px;
             overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
             border: 1px solid var(--border-color);
         }
@@ -175,8 +178,8 @@
         <table id="dataTable">
             <colgroup>
                 <col style="width: 150px;">
+                <col style="width: 250px;">
                 <col style="width: 200px;">
-                <col style="width: 150px;">
             </colgroup>
             <thead>
                 <tr>
@@ -241,8 +244,13 @@
             const newRow = tbody.insertRow(); 
             rowCount++;
 
-            newRow.insertCell(0).textContent = fullDateString;
-            newRow.insertCell(1).textContent = contentVal;
+            const cell1 = newRow.insertCell(0);
+            cell1.style.position = "relative";
+            cell1.innerHTML = `<span>${fullDateString}</span>`;
+
+            const cell2 = newRow.insertCell(1);
+            cell2.style.position = "relative";
+            cell2.innerHTML = `<span>${contentVal}</span> <button class="btn-edit" onclick="toggleEdit(this)" style="position: absolute; right: 5px; top: 5px; cursor: pointer;">✎</button>`;
 
             if (rowCount === 1) {
                 const cell3 = newRow.insertCell(2);
@@ -255,6 +263,29 @@
             document.getElementById('contentInput').value = "";
         }
 
+        function toggleEdit(btn) {
+            const row = btn.parentNode.parentNode;
+            const span1 = row.cells[0].querySelector('span');
+            const span2 = row.cells[1].querySelector('span');
+            const spans = [span1, span2];
+
+            if (btn.textContent === "✎") {
+                spans.forEach(s => {
+                    s.setAttribute("contenteditable", "true");
+                    s.style.background = "#fff9c4";
+                });
+                btn.textContent = "✔";
+                btn.className = "btn-save";
+            } else {
+                spans.forEach(s => {
+                    s.setAttribute("contenteditable", "false");
+                    s.style.background = "";
+                });
+                btn.textContent = "✎";
+                btn.className = "btn-edit";
+            }
+        }
+
         function updateNote() {
             const noteVal = document.getElementById('noteInput').value.trim();
             const cell = document.getElementById("mainNoteCell");
@@ -263,6 +294,11 @@
 
         function exportToImage() {
             const element = document.getElementById('captureArea');
+            const editBtns = document.querySelectorAll('.btn-edit, .btn-save');
+
+            // 隱藏所有編輯按鈕
+            editBtns.forEach(btn => btn.style.display = 'none');
+
             const originalBg = element.style.background;
             const originalShadow = element.style.boxShadow;
             element.style.background = "transparent";
@@ -275,6 +311,9 @@
             }).then(canvas => {
                 element.style.background = originalBg;
                 element.style.boxShadow = originalShadow;
+                // 恢復顯示
+                editBtns.forEach(btn => btn.style.display = '');
+
                 const link = document.createElement('a');
                 link.href = canvas.toDataURL("image/png");
                 link.download = `紀錄報表_${new Date().getTime()}.png`;
