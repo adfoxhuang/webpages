@@ -43,13 +43,13 @@
             background-color: var(--bg-body); 
             color: var(--text-main);
             display: flex; flex-direction: column; align-items: center; 
-            padding: 40px; font-size: 28px; transition: 0.3s;
+            padding: 40px; font-size: 24px; transition: 0.3s;
         }
 
         .control-panel {
             background: var(--bg-panel); padding: 30px; border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 25px;
-            width: 900px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box;
+            width: 800px; display: flex; flex-direction: column; gap: 15px; box-sizing: border-box;
         }
         .control-row { display: flex; gap: 20px; align-items: flex-end; width: 100%; }
         .input-group { display: flex; flex-direction: column; gap: 8px; flex: 1; }
@@ -70,7 +70,7 @@
 
         /* 表格容器與寬度控制 */
         .table-container { 
-            width: 900px; background: var(--bg-table); border-radius: 16px; 
+            width: 500px; background: var(--bg-table); border-radius: 16px;
             overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
             border: 1px solid var(--border-color);
         }
@@ -79,42 +79,44 @@
         
         .main-header { 
             background-color: var(--primary-color); color: white; 
-            padding: 15px; font-size: 28px; text-align: center; letter-spacing: 2px;
+            padding: 15px; font-size: 24px; text-align: center; letter-spacing: 2px;
         }
 
-        .sub-header th { 
-            background-color: var(--bg-panel); color: var(--text-sub); 
-            padding: 15px; font-size: 18px; border-bottom: 1px solid var(--border-color);
+        .sub-header th {
+            background-color: var(--bg-panel); color: var(--text-sub);
+            padding: 10px; font-size: 18px; border-bottom: 1px solid var(--border-color);
             border-right: 1px solid var(--border-color);
         }
         .sub-header th:last-child { border-right: none; }
 
-        td { 
-			padding: 10px; 
+        td {
+			padding: 10px;
 			/* 統一設定底線與右線 */
-			border-bottom: 1px solid var(--border-color); 
+			border-bottom: 1px solid var(--border-color);
 			border-right: 1px solid var(--border-color);
-			word-wrap: break-word; 
-			vertical-align: middle; 
-			white-space: pre-line; 
-			line-height: 1.6; 
+			word-wrap: break-word;
+			vertical-align: middle;
+			white-space: pre-line;
+			line-height: 1.4;
+            font-size: 20px;
 		}
         td:last-child { border-right: none; }
         tr:last-child td { border-bottom: none; }
 
         td:nth-child(1) { text-align: center; font-weight: bold; }
-        td:nth-child(2) { text-align: left; padding-left: 30px; font-weight: bold; }
+        td:nth-child(2) { text-align: left; padding-left: 16px; font-weight: bold; }
 		td:nth-child(1), td:nth-child(2) {
 			border-right: 1px solid var(--border-color) !important;
 		}
-        
-		#mainNoteCell { 
-			text-align: center; 
-			background-color: var(--note-color); 
-			font-weight: bold; 
+
+		#mainNoteCell {
+			text-align: center;
+			background-color: var(--note-color);
+			font-weight: bold;
 			color: var(--note-text);
-			border-left: 0px solid var(--border-color); 
+			border-left: 0px solid var(--border-color);
 			border-bottom: none;
+			font-size: 16px;
 		}
 
 		tr:nth-child(odd) td:not(#mainNoteCell) { background-color: var(--row-odd); }
@@ -124,50 +126,57 @@
 <body>
 
     <div class="control-panel">
-        <div class="control-row">
-            <div class="input-group">
-                <div class="section-title">表格標題編輯</div>
-                <div class="row-inputs">
-                    <input type="text" id="titleInput" placeholder="輸入自訂標題...">
-                    <button class="btn-title" onclick="updateTitle()">更新標題</button>
+        <div class="control-row" style="align-items: stretch;">
+            <div style="display: flex; flex-direction: column; gap: 15px; flex: 1.2;">
+                <div class="input-group">
+                    <div class="section-title">表格標題編輯</div>
+                    <div class="row-inputs" style="display: flex; flex-direction: column; gap: 5px;">
+                        <input type="text" id="titleInput" placeholder="輸入自訂標題...">
+                        <button class="btn-title" onclick="updateTitle()">更新標題</button>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); margin: 5px 0;"></div>
+
+                <div class="input-group">
+                    <div class="section-title">新增紀錄</div>
+                    <div class="row-inputs" style="display: flex; flex-direction: column; gap: 5px;">
+                        <div style="display: flex; gap: 10px;">
+                            <input type="date" id="dateInput" style="width: 130px;">
+                            <select id="timeSelect">
+                                <option value="☀️">☀️</option>
+                                <option value="🌙" selected>🌙</option>
+                            </select>
+                        </div>
+                        <input type="text" id="contentInput" placeholder="紀錄內容...">
+                        <button class="btn-add" onclick="addRow()">新增資料</button>
+                    </div>
                 </div>
             </div>
-            <button class="btn-theme" onclick="toggleTheme()">🌓 亮/暗模式</button>
-            <button class="btn-export" onclick="exportToImage()">透明背景導出</button>
+
+            <div style="border-left: 1px solid var(--border-color); margin: 0 15px;"></div>
+
+            <div class="input-group" style="flex: 1;">
+                <div class="section-title">整體備註</div>
+                <textarea id="noteInput" placeholder="輸入備註..." style="flex: 1; resize: none;"></textarea>
+                <button class="btn-note" onclick="updateNote()">更新備註</button>
+            </div>
         </div>
 
         <hr style="width: 100%; border: 0; border-top: 1px solid var(--border-color); margin: 5px 0;">
 
         <div class="control-row">
-            <div class="input-group" style="flex: 2;">
-                <div class="section-title">新增紀錄</div>
-                <div class="row-inputs">
-                    <input type="date" id="dateInput">
-                    <select id="timeSelect">
-                        <option value="☀️">☀️</option>
-                        <option value="🌙" selected>🌙</option>
-                    </select>
-                    <input type="text" id="contentInput" placeholder="紀錄內容..." style="flex: 1;">
-                    <button class="btn-add" onclick="addRow()">新增資料</button>
-                </div>
-            </div>
-
-            <div class="input-group">
-                <div class="section-title">整體備註</div>
-                <div class="row-inputs">
-                    <textarea id="noteInput" placeholder="輸入備註..."></textarea>
-                    <button class="btn-note" onclick="updateNote()">更新備註</button>
-                </div>
-            </div>
+            <button class="btn-theme" style="flex: 1;" onclick="toggleTheme()">🌓 亮/暗模式</button>
+            <button class="btn-export" style="flex: 1;" onclick="exportToImage()">透明背景導出</button>
         </div>
     </div>
 
     <div id="captureArea" class="table-container">
         <table id="dataTable">
             <colgroup>
-                <col style="width: 280px;">
-                <col style="width: 320px;">
-                <col style="width: 300px;">
+                <col style="width: 150px;">
+                <col style="width: 200px;">
+                <col style="width: 150px;">
             </colgroup>
             <thead>
                 <tr>
@@ -226,7 +235,7 @@
             if (!dateVal || !contentVal) return;
 
             const dateObj = new Date(dateVal);
-            const fullDateString = `${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')} (星期${["日", "一", "二", "三", "四", "五", "六"][dateObj.getDay()]})${emoji}`;
+            const fullDateString = `${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')} (${["日", "一", "二", "三", "四", "五", "六"][dateObj.getDay()]})${emoji}`;
 
             const tbody = document.querySelector("#dataTable tbody");
             const newRow = tbody.insertRow(); 
