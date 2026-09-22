@@ -71,11 +71,11 @@
 
         header {
             text-align: center;
-            margin-bottom: 4rem;
+            margin-bottom: 2.5rem;
         }
 
         h1 {
-            font-size: 3rem;
+            font-size: 2.2rem;
             font-weight: 800;
             letter-spacing: -1px;
             margin-bottom: 0.5rem;
@@ -85,28 +85,29 @@
         }
 
         p.subtitle {
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: var(--text-secondary);
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
             width: 100%;
+            max-width: 900px;
         }
 
         .card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
-            border-radius: 20px;
-            padding: 2rem;
+            border-radius: 14px;
+            padding: 1.2rem 1.4rem;
             text-decoration: none;
             color: inherit;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             overflow: hidden;
@@ -125,8 +126,8 @@
         }
 
         .card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
             border-color: rgba(255,255,255,0.2);
             background: rgba(255, 255, 255, 0.08);
         }
@@ -136,14 +137,14 @@
         }
 
         .icon-container {
-            width: 60px;
-            height: 60px;
-            border-radius: 15px;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
             background: rgba(233, 69, 96, 0.1);
             display: flex;
             justify-content: center;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.8rem;
             color: var(--accent);
             transition: all 0.3s ease;
         }
@@ -151,20 +152,19 @@
         .card:hover .icon-container {
             background: var(--accent);
             color: white;
-            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
-            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(233, 69, 96, 0.4);
+            transform: scale(1.08);
         }
 
         .icon-container svg {
-            width: 30px;
-            height: 30px;
+            width: 24px;
+            height: 24px;
             fill: currentColor;
         }
 
         .title {
-            font-size: 1.4rem;
+            font-size: 1.1rem;
             font-weight: 600;
-            margin-bottom: 0.8rem;
         }
 
         .desc {
@@ -221,6 +221,15 @@
                     <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
                 </div>
                 <div class="title">行程表</div>
+                <div class="desc"></div>
+            </a>
+
+            <!-- Percentage Calculator -->
+            <a href="calculator.html" class="card">
+                <div class="icon-container">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 6h10v3H7V6zm1.5 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4.3.7 6.5-6.5 1.4 1.4-6.5 6.5z"/></svg>
+                </div>
+                <div class="title">百分比計算器</div>
                 <div class="desc"></div>
             </a>
         </div>

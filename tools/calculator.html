@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>百分比計算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        h2 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+            color: #333;
+            text-align: center;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="text"] {
+            font-size: 20px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            border-color: #4a90e2;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        button {
+            font-size: 18px;
+            font-weight: 600;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: white;
+            background-color: #4a90e2;
+            box-shadow: 0 4px 6px rgba(74, 144, 226, 0.2);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(74, 144, 226, 0.3);
+            filter: brightness(1.05);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        button.btn-plus {
+            background-color: #2e7d32;
+            box-shadow: 0 4px 6px rgba(46, 125, 50, 0.2);
+        }
+        button.btn-plus:hover {
+            box-shadow: 0 6px 12px rgba(46, 125, 50, 0.3);
+        }
+        button.btn-minus {
+            background-color: #c62828;
+            box-shadow: 0 4px 6px rgba(198, 40, 40, 0.2);
+        }
+        button.btn-minus:hover {
+            box-shadow: 0 6px 12px rgba(198, 40, 40, 0.3);
+        }
+        button.reset-btn {
+            grid-column: span 2;
+            background-color: #6c757d;
+            box-shadow: 0 4px 6px rgba(108, 117, 125, 0.2);
+        }
+        button.reset-btn:hover {
+            box-shadow: 0 6px 12px rgba(108, 117, 125, 0.3);
+        }
+        .info-card {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid #eef0f2;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            color: #555;
+        }
+        .info-row.result-row {
+            font-size: 22px;
+            font-weight: bold;
+            border-top: 1px dashed #ddd;
+            padding-top: 12px;
+            color: #1a73e8;
+        }
+        #result {
+            font-size: 26px;
+            color: #1a73e8;
+            word-break: break-all;
+        }
+        #percentDisplay {
+            font-weight: 600;
+            color: #2e7d32;
+            font-size: 20px;
+        }
+        .error {
+            color: #d32f2f;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>百分比計算器</h2>
+        <div class="input-group">
+            <label for="numberInput">請輸入數值</label>
+            <input type="text" id="numberInput" placeholder="例如: 500" oninput="onInputChange()">
+        </div>
+        <div class="buttons">
+            <button class="btn-plus" onclick="calculate(0.01)">+1%</button>
+            <button class="btn-minus" onclick="calculate(-0.01)">-1%</button>
+            <button class="btn-plus" onclick="calculate(0.001)">+0.1%</button>
+            <button class="btn-minus" onclick="calculate(-0.001)">-0.1%</button>
+            <button class="reset-btn" onclick="resetAll()">重置 % 數</button>
+        </div>
+        <div class="info-card">
+            <div class="info-row">
+                <span>目前 % 數：</span>
+                <span id="percentDisplay">0%</span>
+            </div>
+            <div class="info-row result-row">
+                <span>計算結果：</span>
+                <span id="result">--</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPercent = 0;
+
+        function calculate(changePercent) {
+            const input = document.getElementById('numberInput').value;
+            const resultDisplay = document.getElementById('result');
+            const num = parseFloat(input);
+
+            if (isNaN(num)) {
+                resultDisplay.innerHTML = '<span class="error">請輸入有效的數字</span>';
+                return;
+            }
+
+            // 累加 % 數，並使用 Math.round 避免 JavaScript 浮點數精確度問題
+            currentPercent = Math.round((currentPercent + changePercent) * 10000) / 10000;
+
+            updateDisplay(num);
+        }
+
+        function updateDisplay(num) {
+            const resultDisplay = document.getElementById('result');
+            const percentDisplay = document.getElementById('percentDisplay');
+
+            const percentValue = Math.round(currentPercent * 10000) / 100;
+            const sign = percentValue > 0 ? '+' : '';
+            percentDisplay.textContent = `${sign}${percentValue}%`;
+
+            const result = num * (1 + currentPercent);
+            resultDisplay.textContent = parseFloat(result.toFixed(4));
+        }
+
+        function onInputChange() {
+            const input = document.getElementById('numberInput').value;
+            const num = parseFloat(input);
+
+            if (!isNaN(num) && currentPercent !== 0) {
+                updateDisplay(num);
+            } else if (!isNaN(num)) {
+                document.getElementById('result').textContent = num;
+            } else {
+                document.getElementById('result').textContent = '--';
+            }
+        }
+
+        function resetAll() {
+            currentPercent = 0;
+            document.getElementById('percentDisplay').textContent = '0%';
+            const input = document.getElementById('numberInput').value;
+            const num = parseFloat(input);
+            if (!isNaN(num)) {
+                document.getElementById('result').textContent = num;
+            } else {
+                document.getElementById('result').textContent = '--';
+            }
+        }
+    </script>
+</body>
+</html>
