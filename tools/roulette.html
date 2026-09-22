@@ -2,24 +2,122 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>自定義轉盤抽獎</title>
     <style>
-        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; background: #f4f4f9; }
-        .container { display: flex; gap: 30px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .input-area { display: flex; flex-direction: column; }
-        textarea { width: 250px; height: 300px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
-        .wheel-area { position: relative; }
-        canvas { border-radius: 50%; border: 5px solid #333; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #ffffff;
+        }
+        h2 {
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .container {
+            display: flex;
+            gap: 30px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            align-items: center;
+        }
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .input-area p {
+            font-size: 1rem;
+            color: #a0aab2;
+        }
+        textarea {
+            width: 250px;
+            height: 280px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 16px;
+            outline: none;
+            resize: none;
+            transition: all 0.3s;
+        }
+        textarea::placeholder {
+            color: #a0aab2;
+        }
+        textarea:focus {
+            border-color: #e94560;
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .wheel-area {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            border-radius: 50%;
+            border: 6px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
         #arrow {
-            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-            width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #e74c3c; z-index: 10;
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #e94560;
+            z-index: 10;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
         }
         button {
-            margin-top: 15px; padding: 10px 25px; font-size: 18px; cursor: pointer;
-            background: #3498db; color: white; border: none; border-radius: 5px; transition: 0.3s;
+            margin-top: 10px;
+            padding: 12px 25px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, #e94560 0%, #ff6b81 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
         }
-        button:hover { background: #2980b9; }
-        h2 { color: #2c3e50; }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.5);
+        }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            textarea {
+                width: 100%;
+                height: 150px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -35,7 +133,7 @@
 
         <div class="wheel-area">
             <div id="arrow"></div>
-            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            <canvas id="wheelCanvas" width="380" height="380"></canvas>
         </div>
     </div>
 
@@ -58,9 +156,10 @@
             if (numSegments === 0) {
                 ctx.beginPath();
                 ctx.arc(radius, radius, radius - 10, 0, 2 * Math.PI);
-                ctx.fillStyle = '#eee';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
                 ctx.fill();
-                ctx.fillStyle = '#999';
+                ctx.fillStyle = '#a0aab2';
+                ctx.font = '18px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('請在左側輸入名單', radius, radius);
                 return;
@@ -75,8 +174,10 @@
                 ctx.beginPath();
                 ctx.moveTo(radius, radius);
                 ctx.arc(radius, radius, radius, angle, angle + arcSize);
-                ctx.fillStyle = `hsl(${(i * 360 / numSegments)}, 70%, 60%)`;
+                ctx.fillStyle = `hsl(${(i * 360 / numSegments)}, 65%, 45%)`;
                 ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.lineWidth = 2;
                 ctx.stroke();
 
                 // 畫文字
@@ -84,9 +185,9 @@
                 ctx.translate(radius, radius);
                 ctx.rotate(angle + arcSize / 2);
                 ctx.textAlign = "right";
-                ctx.fillStyle = "white";
-                ctx.font = "bold 18px Arial";
-                ctx.fillText(name, radius - 20, 10);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 16px sans-serif";
+                ctx.fillText(name, radius - 20, 6);
                 ctx.restore();
             });
         }
@@ -126,8 +227,6 @@
             const numSegments = names.length;
             const arcSize = (2 * Math.PI) / numSegments;
             
-            // 計算箭頭 (正上方 -PI/2) 指向哪個區塊
-            // 由於旋轉是順時針，我們需要逆推回索引
             let winningIndex = Math.floor(( (1.5 * Math.PI - currentRotation) % (2 * Math.PI) + (2 * Math.PI) ) % (2 * Math.PI) / arcSize);
             
             alert("🎉 中獎的是： " + names[winningIndex]);
