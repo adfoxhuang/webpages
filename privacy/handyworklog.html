@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>隨手日誌（HandyWorklog）隱私權政策</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f7f5fa;
+            --text: #212121;
+            --text-muted: #616161;
+            --accent: #6200ee;
+            --border: #e0e0e0;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121212;
+                --surface: #1e1a24;
+                --text: #ececec;
+                --text-muted: #a0a0a0;
+                --accent: #bb86fc;
+                --border: #2c2c2c;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px 48px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            line-height: 1.75;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        header {
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.75rem;
+            color: var(--accent);
+        }
+
+        .updated {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        h2 {
+            margin-top: 28px;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        h3 {
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-size: 1.02rem;
+        }
+
+        p, li {
+            font-size: 0.98rem;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .note-box {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background-color: var(--surface);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            font-size: 0.94rem;
+        }
+
+        code {
+            padding: 2px 6px;
+            background-color: var(--surface);
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        a {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>「隨手日誌（HandyWorklog）」隱私權政策</h1>
+        <p class="updated">最後更新日期：2026 年 12 月 7 日</p>
+    </header>
+
+    <p>
+        感謝您使用「隨手日誌」（以下簡稱「本應用程式」，套件名稱：<code>org.adfoxhuang.handyworklog</code>）。
+        我們非常重視您的個人隱私，本隱私權政策說明本應用程式如何處理您的資料。
+    </p>
+
+    <h2>1. 資料收集與儲存方式</h2>
+
+    <h3>1.1 您建立的日誌與個人偏好設定</h3>
+    <ul>
+        <li>您在本應用程式中所建立的所有日誌資料（包含日期、標題、內容與勾選狀態），皆<strong>僅儲存於您裝置本機的資料庫（SQLite）</strong>中。</li>
+        <li>您的個人偏好設定（如外觀主題、預設勾選方塊顯示與導覽提示紀錄），亦<strong>僅儲存於您裝置本機（SharedPreferences）</strong>。</li>
+        <li><strong>我們不會將您的日誌內容上傳、備份或傳輸至任何開發者伺服器或第三方雲端。</strong></li>
+    </ul>
+
+    <h3>1.2 自動收集的技術、診斷與廣告資料（第三方服務）</h3>
+    <p>為了維持應用程式穩定性、改善使用體驗及顯示廣告，本應用程式整合了 Google Firebase 與 Google AdMob 提供的以下服務：</p>
+    <ul>
+        <li>
+            <strong>Firebase Analytics（分析服務）</strong>：收集匿名化的應用程式使用統計資訊（例如開啟頻率、裝置型號、作業系統版本與地區語言設定），協助我們了解功能使用狀況。
+        </li>
+        <li>
+            <strong>Firebase Crashlytics（當機回報服務）</strong>：當本應用程式發生當機或異常錯誤時，會自動收集當機堆疊追蹤（Stack Trace）、發生當下的裝置狀態（如作業系統版本、剩餘記憶體空間）等技術診斷資料，以協助我們排查並修復程式錯誤。<strong>上述診斷資料不包含您所撰寫的日誌文字內容。</strong>
+        </li>
+        <li>
+            <strong>Google AdMob（廣告服務）</strong>：用於在應用程式介面顯示橫幅廣告。AdMob 可能會收集裝置的廣告識別碼（Advertising ID）、IP 位址（推估概略地區）、裝置資訊與廣告互動紀錄，以提供、個人化或評估廣告成效（不包含您在本機建立的日誌內容）。您可隨時於 Android 系統設定中「隱私權 → 廣告」重設廣告識別碼或選擇退出個人化廣告。
+        </li>
+    </ul>
+
+    <div class="note-box">
+        關於 Google、Firebase 與 AdMob 如何處理資料，請參閱：
+        <ul>
+            <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google 隱私權政策</a></li>
+            <li><a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google 廣告與隱私權說明</a></li>
+            <li><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase 隱私權與安全性</a></li>
+        </ul>
+    </div>
+
+    <h2>2. 裝置權限使用說明</h2>
+    <p>
+        本應用程式僅使用基礎網路連線權限與廣告識別碼（<code>AD_ID</code>）權限（用於傳送前述 Firebase 匿名統計與當機診斷報告，以及顯示 Google AdMob 廣告），<strong>不會要求存取您的精確位置資訊、聯絡人、相機、麥克風、簡訊或本機檔案等敏感權限</strong>。
+    </p>
+
+    <h2>3. 資料分享與第三方揭露</h2>
+    <p>
+        除前述為提供分析、當機診斷與廣告功能而由 Google Firebase 及 Google AdMob 依其隱私權條款處理的技術與廣告相關資料外，我們不會向任何第三方出售、交換、出租或揭露您的任何資料。
+    </p>
+
+    <h2>4. 資料保存與刪除</h2>
+    <ul>
+        <li>您在本機建立的日誌可隨時透過本應用程式內的「刪除」功能移除。</li>
+        <li>若您希望移除所有本機資料與設定，可透過 Android 系統設定中的「清除應用程式資料」或直接解除安裝本應用程式，所有本機紀錄將會一併刪除。</li>
+    </ul>
+
+    <h2>5. 兒童隱私</h2>
+    <p>
+        本應用程式並非專為 13 歲以下兒童設計，我們亦不會刻意收集 13 歲以下兒童的個人識別資訊。
+    </p>
+
+    <h2>6. 隱私權政策修訂</h2>
+    <p>
+        我們可能會因應功能更新或法規需求不定期修訂本隱私權政策。修訂後的版本將公布於本頁面並更新「最後更新日期」。
+    </p>
+
+    <h2>7. 聯絡我們</h2>
+    <p>
+        若您對本隱私權政策有任何疑問或建議，請透過以下方式與我們聯繫：<br />
+        開發者聯絡信箱：<code>adfoxhuang@gmail.com</code>
+    </p>
+</main>
+</body>
+</html>
