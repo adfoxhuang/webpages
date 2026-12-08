@@ -1,61 +1,192 @@
-<html>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>簡易單字卡（SimpleFlashCardsMaker）隱私權政策</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f7f5fa;
+            --text: #212121;
+            --text-muted: #616161;
+            --accent: #6200ee;
+            --border: #e0e0e0;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121212;
+                --surface: #1e1a24;
+                --text: #ececec;
+                --text-muted: #a0a0a0;
+                --accent: #bb86fc;
+                --border: #2c2c2c;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px 48px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            line-height: 1.75;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        header {
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.75rem;
+            color: var(--accent);
+        }
+
+        .updated {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        h2 {
+            margin-top: 28px;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        h3 {
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-size: 1.02rem;
+        }
+
+        p, li {
+            font-size: 0.98rem;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .note-box {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background-color: var(--surface);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            font-size: 0.94rem;
+        }
+
+        code {
+            padding: 2px 6px;
+            background-color: var(--surface);
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        a {
+            color: var(--accent);
+        }
+    </style>
+</head>
 <body>
-<P>
-<h2>
-「簡易單字卡」隱私權保護政策
-</h2>
-</P>
-<P style="text-indent:2em">
-歡迎您使用「簡易單字卡」（以下簡稱本 App），為了讓您能夠安心的使用本 App 的各項服務與資訊，特此向您說明本 App 的隱私權保護政策，以保障您的權益，請您詳閱下列內容：
-</P>
-<P>
-<h3>
-一、隱私權保護政策的適用範圍
-</h3>
-</P>
-<P style="text-indent:2em">
-隱私權保護政策內容，包括本 App 如何處理在您使用服務時收集到的個人識別資料。隱私權保護政策不適用於本 App 以外的相關連結網站，也不適用於非本 App 所委託或參與管理的人員。
-</P>
-<P>
-<h3>
-二、個人資料的蒐集、處理及利用方式
-</h3>
-</P>
-<P style="text-indent:2em">
-當您使用本 App 所提供之功能服務時，我們將不會收集任何有關您個人的身份資料。
-</P>
-<P>
-<h3>
-三、資料之保護
-</h3>
-</P>
-<P style="text-indent:2em">
-您在本 App 內輸入的資料，或使用本 App 功能服務後產生的資料，都只會儲存在您的裝置中，不會另外傳送至他處。
-</P>
-<P>
-<h3>
-四、網站對外的相關連結
-</h3>
-</P>
-<P style="text-indent:2em">
-本 App 的網頁提供其他網站的網路連結，您也可經由本 App 所提供的連結，點選進入其他網站。但該連結網站不適用本 App 的隱私權保護政策，您必須參考該連結網站中的隱私權保護政策。
-</P>
-<P>
-<h3>
-五、與第三人共用個人資料之政策
-</h3>
-</P>
-<P style="text-indent:2em">
-本 App 不會提供、交換、出租或出售任何您的個人資料給其他個人、團體、私人企業或公務機關。
-</P>
-<P>
-<h3>
-六、隱私權保護政策之修正
-</h3>
-</P>
-<P style="text-indent:2em">
-本 App 隱私權保護政策將因應需求隨時進行修正，修正後的條款將刊登於網頁上。
-</P>
+<main>
+    <header>
+        <h1>「簡易單字卡（SimpleFlashCardsMaker）」隱私權政策</h1>
+        <p class="updated">最後更新日期：2026 年 12 月 8 日</p>
+    </header>
+
+    <p>
+        感謝您使用「簡易單字卡」（以下簡稱「本應用程式」，套件名稱：<code>org.adfoxhuang.simpleflashcardsmaker</code>）。
+        我們非常重視您的個人隱私，本隱私權政策說明本應用程式如何處理您的資料。
+    </p>
+
+    <h2>1. 資料收集與儲存方式</h2>
+
+    <h3>1.1 您建立的字卡、備份與個人偏好設定</h3>
+    <ul>
+        <li>您在本應用程式中所建立的所有字卡內容（包含正反面標題與說明、標籤分類、星號標記與回收桶紀錄）及個人偏好設定，皆<strong>儲存於您裝置本機的資料庫（SQLite）與本機設定</strong>中。</li>
+        <li><strong>我們不會將您的字卡內容上傳至任何開發者伺服器。</strong></li>
+        <li>若您主動使用<strong>Google Drive 雲端備份／還原</strong>功能，本應用程式會透過 Google 登入授權，將資料庫備份檔案儲存於您個人 Google 雲端硬碟的應用程式專屬空間（<code>appDataFolder</code>），僅供您本人進行備份與還原使用，開發者無法存取或讀取您的備份內容。</li>
+        <li>您亦可主動使用 CSV 匯出／匯入功能，將字卡資料儲存或讀取於您指定的裝置位置。</li>
+        <li>當您主動點擊語音發音或內建翻譯功能時，本應用程式會將選定的字卡文字傳送至 Google Cloud Text-to-Speech（TTS）或 Google 翻譯服務以產生語音或翻譯結果，語音檔僅快取於您的裝置本機。</li>
+    </ul>
+
+    <h3>1.2 自動收集的技術、診斷與廣告資料（第三方服務）</h3>
+    <p>為了維持應用程式穩定性、改善使用體驗及顯示廣告，本應用程式整合了 Google Firebase 與 Google AdMob 提供的以下服務：</p>
+    <ul>
+        <li>
+            <strong>Firebase Analytics（分析服務）</strong>：收集匿名化的應用程式使用統計資訊（例如開啟頻率、裝置型號、作業系統版本與地區語言設定），協助我們了解功能使用狀況。
+        </li>
+        <li>
+            <strong>Firebase Crashlytics（當機回報服務）</strong>：當本應用程式發生當機或異常錯誤時，會自動收集當機堆疊追蹤（Stack Trace）、發生當下的裝置狀態（如作業系統版本、剩餘記憶體空間）等技術診斷資料，以協助我們排查並修復程式錯誤。<strong>上述診斷資料不包含您所建立的字卡文字內容。</strong>
+        </li>
+        <li>
+            <strong>Google AdMob（廣告服務）</strong>：用於在應用程式介面顯示廣告。AdMob 可能會收集裝置的廣告識別碼（Advertising ID）、IP 位址（推估概略地區）、裝置資訊與廣告互動紀錄，以提供、個人化或評估廣告成效（不包含您在本機建立的字卡內容）。您可隨時於 Android 系統設定中「隱私權 → 廣告」重設廣告識別碼或選擇退出個人化廣告。
+        </li>
+    </ul>
+
+    <div class="note-box">
+        關於 Google、Firebase 與 AdMob 如何處理資料，請參閱：
+        <ul>
+            <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google 隱私權政策</a></li>
+            <li><a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google 廣告與隱私權說明</a></li>
+            <li><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase 隱私權與安全性</a></li>
+        </ul>
+    </div>
+
+    <h2>2. 裝置權限使用說明</h2>
+    <ul>
+        <li><strong>網路連線與廣告識別碼（<code>INTERNET</code>、<code>ACCESS_NETWORK_STATE</code>、<code>AD_ID</code>）</strong>：用於語音發音（TTS）、內建翻譯、Google Drive 雲端備份／還原、傳送 Firebase 匿名統計與當機診斷報告，以及顯示 Google AdMob 廣告。</li>
+        <li><strong>本機儲存空間權限（<code>READ_EXTERNAL_STORAGE</code>、<code>WRITE_EXTERNAL_STORAGE</code>，適用於 Android 12 及以下版本）</strong>：僅用於在您主動執行 CSV 檔案匯入或匯出時讀寫檔案。</li>
+        <li>本應用程式<strong>不會要求存取您的精確位置資訊、聯絡人、相機、麥克風或簡訊等敏感權限</strong>。</li>
+    </ul>
+
+    <h2>3. 資料分享與第三方揭露</h2>
+    <p>
+        除前述為提供分析、當機診斷、廣告、語音發音與翻譯，以及您主動授權之 Google Drive 備份功能而由 Google 依其隱私權條款處理的相關資料外，我們不會向任何第三方出售、交換、出租或揭露您的任何資料。
+    </p>
+
+    <h2>4. 資料保存與刪除</h2>
+    <ul>
+        <li>您在本機建立的字卡與標籤可隨時於本應用程式內刪除或透過回收桶永久移除。</li>
+        <li>若您希望移除所有本機資料、語音快取與設定，可透過 Android 系統設定中的「清除應用程式資料」或直接解除安裝本應用程式，所有本機紀錄將會一併刪除。</li>
+        <li>若您曾使用 Google Drive 雲端備份，可於本應用程式的雲端備份清單中刪除備份檔案，或透過 Google 帳戶設定移除本應用程式的存取權限。</li>
+    </ul>
+
+    <h2>5. 兒童隱私</h2>
+    <p>
+        本應用程式並非專為 13 歲以下兒童設計，我們亦不會刻意收集 13 歲以下兒童的個人識別資訊。
+    </p>
+
+    <h2>6. 隱私權政策修訂</h2>
+    <p>
+        我們可能會因應功能更新或法規需求不定期修訂本隱私權政策。修訂後的版本將公布於本頁面並更新「最後更新日期」。
+    </p>
+
+    <h2>7. 聯絡我們</h2>
+    <p>
+        若您對本隱私權政策有任何疑問或建議，請透過以下方式與我們聯繫：<br />
+        開發者聯絡信箱：<code>adfoxhuang@gmail.com</code>
+    </p>
+</main>
 </body>
 </html>
