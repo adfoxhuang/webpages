@@ -2,140 +2,712 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Advanced Tier List Maker</title>
     <style>
         :root {
             --tier-label-width: 80px;
-            --sub-label-width: 40px;
+            --item-width: 256px;
+            --item-height: 120px;
+            --item-fit: cover;
         }
-        body { font-family: sans-serif; background: #1a1a1a; color: white; display: flex; flex-direction: column; align-items: center; padding: 20px; }
-        
-        .tier-container { width: 95%; max-width: 1280px; border: 1px solid #444; }
-        
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 { margin: 0 0 16px; font-size: 26px; }
+
+        /* 控制列 */
+        .controls {
+            width: 95%;
+            max-width: 1280px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: #252525;
+            border: 1px solid #383838;
+            border-radius: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: 1px solid #4a4a4a;
+            border-radius: 6px;
+            background: #333;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn:hover { background: #444; border-color: #666; }
+        .btn-primary { background: #2b6cb0; border-color: #3182ce; }
+        .btn-primary:hover { background: #3182ce; }
+        .btn-danger { background: #822727; border-color: #9b2c2c; }
+        .btn-danger:hover { background: #9b2c2c; }
+
+        select.btn { padding: 7px 10px; }
+
+        #file-input { display: none; }
+
+        .status-text {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+            width: 95%;
+            max-width: 1280px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tier-container {
+            width: 95%;
+            max-width: 1280px;
+            border: 1px solid #444;
+            background: #1f1f1f;
+        }
+
         /* 每一列的佈局 */
-        .tier-row { display: flex; min-height: 150px; border-bottom: 1px solid #444; }
-        
-        /* 左側大等級標籤 (S, A, B...) */
-        .main-label { 
-            min-width: var(--tier-label-width); 
-            display: flex; align-items: center; justify-content: center; 
-            font-size: 28px; font-weight: bold; color: #000; 
+        .tier-row {
+            display: flex;
+            min-height: 140px;
+            border-bottom: 1px solid #444;
+        }
+        .tier-row:last-child { border-bottom: none; }
+
+        /* 左側大等級標籤 (S, A, B...)，支援點擊編輯 */
+        .main-label {
+            width: var(--tier-label-width);
+            min-width: var(--tier-label-width);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #000;
+            text-align: center;
+            padding: 6px;
+            word-break: break-word;
+            outline: none;
+            cursor: text;
+        }
+        .main-label:focus {
+            box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.45);
         }
 
         /* 子區域容器 */
-        .sub-tier-container { display: flex; flex-grow: 1; }
-
-        /* A+, A, A- 每個小區塊 */
-        .sub-zone { 
-            flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start;
-            padding: 10px; gap: 8px; border-left: 1px dashed #444; position: relative;
-            min-width: 150px;
+        .sub-tier-container {
+            display: flex;
+            flex-grow: 1;
         }
 
-        /* 在區塊背景顯示微弱的 + / - 提示文字 */
+        /* 每個小區塊 */
+        .sub-zone {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            padding: 10px;
+            gap: 8px;
+            border-left: 1px dashed #444;
+            position: relative;
+            min-width: 150px;
+            transition: background 0.15s;
+        }
+
+        .sub-zone.drag-over {
+            background: rgba(77, 166, 255, 0.1);
+        }
+
+        /* 在區塊背景顯示微弱的等級提示文字 */
         .sub-zone::after {
-            content: attr(data-rank); position: absolute; right: 10px; bottom: 5px;
-            font-size: 24px; color: rgba(255,255,255,0.1); pointer-events: none;
+            content: attr(data-rank);
+            position: absolute;
+            right: 10px;
+            bottom: 5px;
+            font-size: 24px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.12);
+            pointer-events: none;
         }
 
         /* 顏色定義 */
         .s-color { background: #ff7f7f; }
         .a-color { background: #ffbf7f; }
         .b-color { background: #ffff7f; }
+        .c-color { background: #bfff7f; }
+        .d-color { background: #7fd4ff; }
 
         /* 候選區 */
-        #item-bank { 
-            width: 95%; max-width: 1100px; min-height: 120px; background: #333; 
-            margin-top: 30px; padding: 15px; display: flex; flex-wrap: wrap; gap: 10px; 
-            border: 2px dashed #666; border-radius: 8px; 
+        #item-bank {
+            width: 95%;
+            max-width: 1280px;
+            min-height: 140px;
+            background: #2a2a2a;
+            margin-top: 24px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 10px;
+            border: 2px dashed #555;
+            border-radius: 8px;
+            position: relative;
+            transition: border-color 0.15s, background 0.15s;
         }
 
-        .item { width: 256px; height: 120px; cursor: grab; object-fit: cover; border-radius: 4px; }
+        #item-bank.drag-over {
+            border-color: #4da6ff;
+            background: #24303d;
+        }
+
+        #item-bank:empty::before {
+            content: "將圖片檔案拖曳到此處，或點擊上方「新增圖片」按鈕";
+            color: #777;
+            font-size: 14px;
+            margin: auto;
+            pointer-events: none;
+        }
+
+        /* 圖片卡片容器與操作鈕 */
+        .item-card {
+            position: relative;
+            width: var(--item-width);
+            height: var(--item-height);
+            cursor: grab;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #111;
+            flex-shrink: 0;
+            user-select: none;
+        }
+        .item-card:active { cursor: grabbing; }
+        .item-card.dragging { opacity: 0.45; }
+
+        /* 插入位置指示線 */
+        .item-card.drop-before { box-shadow: -4px 0 0 0 #4da6ff; }
+        .item-card.drop-after { box-shadow: 4px 0 0 0 #4da6ff; }
+
+        .item {
+            width: 100%;
+            height: 100%;
+            object-fit: var(--item-fit);
+            display: block;
+            pointer-events: none;
+        }
+
+        .card-actions {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+        .item-card:hover .card-actions { opacity: 1; }
+
+        .card-btn {
+            width: 22px;
+            height: 22px;
+            border: none;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.72);
+            color: #fff;
+            font-size: 13px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-btn:hover { background: rgba(220, 53, 69, 0.9); }
+        .card-btn.btn-return:hover { background: rgba(49, 130, 206, 0.9); }
+        #item-bank .btn-return { display: none; }
     </style>
 </head>
 <body>
 
     <h1>Tier List Maker</h1>
 
-    <div class="controls" style="margin-bottom: 20px;">
-        <input type="file" id="file-input" accept="image/*" multiple>
-    </div>
+    <div class="controls">
+        <div class="control-group">
+            <label for="file-input" class="btn btn-primary">+ 新增圖片</label>
+            <input type="file" id="file-input" accept="image/*" multiple>
 
-    <div class="tier-container">
-        <div class="tier-row">
-            <div class="main-label s-color">S</div>
-            <div class="sub-tier-container">
-                <div class="sub-zone" data-rank="S" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                
-            </div>
+            <select id="size-preset" class="btn" title="圖片顯示比例">
+                <option value="wide">橫式卡片 (256×120)</option>
+                <option value="square">標準方塊 (110×110)</option>
+                <option value="contain">完整顯示不裁切 (180×120)</option>
+            </select>
         </div>
-        <div class="tier-row">
-            <div class="main-label a-color">A</div>
-            <div class="sub-tier-container">
-                <div class="sub-zone" data-rank="A+" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                <div class="sub-zone" data-rank="A" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                
-            </div>
-        </div>
-        <div class="tier-row">
-            <div class="main-label b-color">B</div>
-            <div class="sub-tier-container">
-                <div class="sub-zone" data-rank="B+" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                <div class="sub-zone" data-rank="B" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                
-            </div>
-        </div>
-		<div class="tier-row">
-            <div class="main-label a-color">C</div>
-            <div class="sub-tier-container">
-                <div class="sub-zone" data-rank="C+" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                <div class="sub-zone" data-rank="C" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                
-            </div>
-        </div>
-		<div class="tier-row">
-            <div class="main-label b-color">D</div>
-            <div class="sub-tier-container">
-                <div class="sub-zone" data-rank="D+" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                <div class="sub-zone" data-rank="D" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-                
-            </div>
+
+        <div class="control-group">
+            <button type="button" id="btn-export" class="btn btn-primary">匯出 PNG</button>
+            <button type="button" id="btn-reset-tiers" class="btn">全部退回候選區</button>
+            <button type="button" id="btn-clear-all" class="btn btn-danger">清空全部</button>
         </div>
     </div>
 
-    <div id="item-bank" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+    <div class="status-text">
+        <span>提示：可拖曳圖片到任意位置插入排序；雙擊或點擊左側 S/A/B/C/D 可自訂名稱。</span>
+        <span id="save-status">就緒</span>
+    </div>
+
+    <div class="tier-container" id="tier-container">
+        <div class="tier-row">
+            <div class="main-label s-color" contenteditable="true" data-tier="S">S</div>
+            <div class="sub-tier-container">
+                <div class="sub-zone" data-rank="S"></div>
+            </div>
+        </div>
+        <div class="tier-row">
+            <div class="main-label a-color" contenteditable="true" data-tier="A">A</div>
+            <div class="sub-tier-container">
+                <div class="sub-zone" data-rank="A+"></div>
+                <div class="sub-zone" data-rank="A"></div>
+            </div>
+        </div>
+        <div class="tier-row">
+            <div class="main-label b-color" contenteditable="true" data-tier="B">B</div>
+            <div class="sub-tier-container">
+                <div class="sub-zone" data-rank="B+"></div>
+                <div class="sub-zone" data-rank="B"></div>
+            </div>
+        </div>
+        <div class="tier-row">
+            <div class="main-label c-color" contenteditable="true" data-tier="C">C</div>
+            <div class="sub-tier-container">
+                <div class="sub-zone" data-rank="C+"></div>
+                <div class="sub-zone" data-rank="C"></div>
+            </div>
+        </div>
+        <div class="tier-row">
+            <div class="main-label d-color" contenteditable="true" data-tier="D">D</div>
+            <div class="sub-tier-container">
+                <div class="sub-zone" data-rank="D+"></div>
+                <div class="sub-zone" data-rank="D"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="item-bank"></div>
 
     <script>
-        // 檔案讀取邏輯與之前相同
-        document.getElementById('file-input').addEventListener('change', function(e) {
-            const files = e.target.files;
-            for (let file of files) {
-                if (!file.type.startsWith('image/')) continue;
-                const img = document.createElement('img');
-                img.src = URL.createObjectURL(file);
-                img.className = 'item';
-                img.id = 'img-' + Date.now() + Math.random();
-                img.draggable = true;
-                img.ondragstart = (ev) => ev.dataTransfer.setData("text", ev.target.id);
-                document.getElementById('item-bank').appendChild(img);
+        const STORAGE_KEY = 'tier_list_maker_state_v1';
+        const SIZE_PRESETS = {
+            wide: { width: 256, height: 120, fit: 'cover' },
+            square: { width: 110, height: 110, fit: 'cover' },
+            contain: { width: 180, height: 120, fit: 'contain' }
+        };
+
+        const fileInput = document.getElementById('file-input');
+        const itemBank = document.getElementById('item-bank');
+        const sizePresetSelect = document.getElementById('size-preset');
+        const saveStatusEl = document.getElementById('save-status');
+        const dropZones = [...document.querySelectorAll('.sub-zone'), itemBank];
+
+        let draggedCardId = null;
+        let idCounter = 0;
+
+        function setStatus(text) {
+            saveStatusEl.textContent = text;
+        }
+
+        function generateId() {
+            idCounter += 1;
+            return `item-${Date.now()}-${idCounter}`;
+        }
+
+        function applySizePreset(presetKey) {
+            const preset = SIZE_PRESETS[presetKey] || SIZE_PRESETS.wide;
+            const root = document.documentElement.style;
+            root.setProperty('--item-width', `${preset.width}px`);
+            root.setProperty('--item-height', `${preset.height}px`);
+            root.setProperty('--item-fit', preset.fit);
+        }
+
+        function createItemCard(src, id = generateId()) {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.id = id;
+            card.draggable = true;
+
+            const img = document.createElement('img');
+            img.className = 'item';
+            img.src = src;
+
+            const actions = document.createElement('div');
+            actions.className = 'card-actions';
+
+            const returnBtn = document.createElement('button');
+            returnBtn.type = 'button';
+            returnBtn.className = 'card-btn btn-return';
+            returnBtn.title = '退回候選區';
+            returnBtn.textContent = '↩';
+            returnBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                itemBank.appendChild(card);
+                saveState();
+            });
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'card-btn btn-delete';
+            deleteBtn.title = '移除圖片';
+            deleteBtn.textContent = '×';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                card.remove();
+                saveState();
+            });
+
+            actions.append(returnBtn, deleteBtn);
+            card.append(img, actions);
+
+            card.addEventListener('dragstart', (e) => {
+                draggedCardId = card.id;
+                card.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', card.id);
+            });
+
+            card.addEventListener('dragend', () => {
+                draggedCardId = null;
+                card.classList.remove('dragging');
+                clearDropIndicators();
+            });
+
+            return card;
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleFiles(files) {
+            const imageFiles = [...files].filter((f) => f.type.startsWith('image/'));
+            if (imageFiles.length === 0) return;
+
+            for (const file of imageFiles) {
+                try {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    itemBank.appendChild(createItemCard(dataUrl));
+                } catch {
+                    setStatus('部分圖片讀取失敗');
+                }
             }
+            saveState();
+        }
+
+        fileInput.addEventListener('change', async (e) => {
+            await handleFiles(e.target.files);
+            e.target.value = '';
         });
 
-        function allowDrop(ev) { ev.preventDefault(); }
-
-        function drop(ev) {
-            ev.preventDefault();
-            const data = ev.dataTransfer.getData("text");
-            const draggedElement = document.getElementById(data);
-            
-            let target = ev.target;
-            // 尋找最近的放置目標：可以是 .sub-zone 或 #item-bank
-            while (target && !target.classList.contains('sub-zone') && target.id !== 'item-bank') {
-                target = target.parentElement;
-            }
-            
-            if (target) target.appendChild(draggedElement);
+        /* 拖放排序與插入位置計算 */
+        function clearDropIndicators() {
+            document.querySelectorAll('.drop-before, .drop-after').forEach((el) => {
+                el.classList.remove('drop-before', 'drop-after');
+            });
+            dropZones.forEach((z) => z.classList.remove('drag-over'));
         }
+
+        function findInsertReference(zone, clientX, clientY) {
+            const cards = [...zone.querySelectorAll('.item-card:not(.dragging)')];
+            if (cards.length === 0) return { targetCard: null, insertBefore: null };
+
+            let closest = null;
+            let minDistance = Infinity;
+            let insertBefore = true;
+
+            for (const card of cards) {
+                const rect = card.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const dist = Math.hypot(clientX - centerX, clientY - centerY);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    closest = card;
+                    insertBefore = clientX < centerX;
+                }
+            }
+
+            return { targetCard: closest, insertBefore };
+        }
+
+        dropZones.forEach((zone) => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                clearDropIndicators();
+                zone.classList.add('drag-over');
+
+                const isExternalFiles = e.dataTransfer.types.includes('Files');
+                if (isExternalFiles || !draggedCardId) return;
+
+                const { targetCard, insertBefore } = findInsertReference(zone, e.clientX, e.clientY);
+                if (targetCard) {
+                    targetCard.classList.add(insertBefore ? 'drop-before' : 'drop-after');
+                }
+            });
+
+            zone.addEventListener('dragleave', (e) => {
+                if (!zone.contains(e.relatedTarget)) {
+                    zone.classList.remove('drag-over');
+                }
+            });
+
+            zone.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                clearDropIndicators();
+
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    await handleFiles(e.dataTransfer.files);
+                    return;
+                }
+
+                const id = draggedCardId || e.dataTransfer.getData('text/plain');
+                const draggedCard = id ? document.getElementById(id) : null;
+                if (!draggedCard || !draggedCard.classList.contains('item-card')) return;
+
+                const { targetCard, insertBefore } = findInsertReference(zone, e.clientX, e.clientY);
+                if (!targetCard) {
+                    zone.appendChild(draggedCard);
+                } else if (insertBefore) {
+                    zone.insertBefore(draggedCard, targetCard);
+                } else {
+                    zone.insertBefore(draggedCard, targetCard.nextSibling);
+                }
+                saveState();
+            });
+        });
+
+        /* 狀態儲存與還原 */
+        function saveState() {
+            const labels = [...document.querySelectorAll('.main-label')].map((el) => el.textContent);
+            const zones = {};
+            dropZones.forEach((zone, index) => {
+                const key = zone.id === 'item-bank' ? 'bank' : (zone.dataset.rank || `zone-${index}`);
+                zones[key] = [...zone.querySelectorAll('.item-card img')].map((img) => img.src);
+            });
+
+            const state = {
+                preset: sizePresetSelect.value,
+                labels,
+                zones
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                setStatus(`已自動儲存 (${new Date().toLocaleTimeString()})`);
+            } catch {
+                setStatus('圖片過大，無法寫入本機暫存（重新整理後將不會保留）');
+            }
+        }
+
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+
+            try {
+                const state = JSON.parse(raw);
+                if (state.preset && SIZE_PRESETS[state.preset]) {
+                    sizePresetSelect.value = state.preset;
+                    applySizePreset(state.preset);
+                }
+
+                if (Array.isArray(state.labels)) {
+                    const labelEls = document.querySelectorAll('.main-label');
+                    state.labels.forEach((text, i) => {
+                        if (labelEls[i] && typeof text === 'string') {
+                            labelEls[i].textContent = text;
+                        }
+                    });
+                }
+
+                if (state.zones) {
+                    dropZones.forEach((zone, index) => {
+                        const key = zone.id === 'item-bank' ? 'bank' : (zone.dataset.rank || `zone-${index}`);
+                        const srcs = state.zones[key];
+                        if (Array.isArray(srcs)) {
+                            srcs.forEach((src) => zone.appendChild(createItemCard(src)));
+                        }
+                    });
+                }
+                setStatus('已還原上次進度');
+            } catch {
+                setStatus('無法讀取舊紀錄');
+            }
+        }
+
+        /* 控制列事件 */
+        sizePresetSelect.addEventListener('change', () => {
+            applySizePreset(sizePresetSelect.value);
+            saveState();
+        });
+
+        document.querySelectorAll('.main-label').forEach((el) => {
+            el.addEventListener('input', saveState);
+        });
+
+        document.getElementById('btn-reset-tiers').addEventListener('click', () => {
+            const placedCards = document.querySelectorAll('.sub-zone .item-card');
+            if (placedCards.length === 0) return;
+            placedCards.forEach((card) => itemBank.appendChild(card));
+            saveState();
+        });
+
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+            const allCards = document.querySelectorAll('.item-card');
+            if (allCards.length === 0) return;
+            if (!confirm('確定要清空所有已匯入的圖片嗎？')) return;
+            allCards.forEach((card) => card.remove());
+            saveState();
+        });
+
+        /* 匯出 PNG（純 Canvas 繪製，不依賴外部套件） */
+        document.getElementById('btn-export').addEventListener('click', () => {
+            const container = document.getElementById('tier-container');
+            const rect = container.getBoundingClientRect();
+            const scale = 2;
+            const width = Math.ceil(rect.width);
+            const height = Math.ceil(rect.height);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            // 背景
+            ctx.fillStyle = '#1f1f1f';
+            ctx.fillRect(0, 0, width, height);
+
+            const preset = SIZE_PRESETS[sizePresetSelect.value] || SIZE_PRESETS.wide;
+            const rows = container.querySelectorAll('.tier-row');
+
+            rows.forEach((row) => {
+                const rowRect = row.getBoundingClientRect();
+                const rx = rowRect.left - rect.left;
+                const ry = rowRect.top - rect.top;
+
+                // 繪製左側等級標籤
+                const label = row.querySelector('.main-label');
+                const labelRect = label.getBoundingClientRect();
+                const lx = labelRect.left - rect.left;
+                const ly = labelRect.top - rect.top;
+                ctx.fillStyle = getComputedStyle(label).backgroundColor;
+                ctx.fillRect(lx, ly, labelRect.width, labelRect.height);
+
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 28px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label.textContent.trim(), lx + labelRect.width / 2, ly + labelRect.height / 2);
+
+                // 繪製各子區塊
+                row.querySelectorAll('.sub-zone').forEach((zone) => {
+                    const zRect = zone.getBoundingClientRect();
+                    const zx = zRect.left - rect.left;
+                    const zy = zRect.top - rect.top;
+
+                    ctx.strokeStyle = '#444';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(zx, zy, zRect.width, zRect.height);
+
+                    // 浮水印
+                    const rankText = zone.dataset.rank || '';
+                    if (rankText) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                        ctx.font = 'bold 24px sans-serif';
+                        ctx.textAlign = 'right';
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(rankText, zx + zRect.width - 10, zy + zRect.height - 5);
+                    }
+
+                    // 繪製圖片
+                    zone.querySelectorAll('.item-card img').forEach((img) => {
+                        if (!img.complete || img.naturalWidth === 0) return;
+                        const imgRect = img.getBoundingClientRect();
+                        const dx = imgRect.left - rect.left;
+                        const dy = imgRect.top - rect.top;
+                        const dw = imgRect.width;
+                        const dh = imgRect.height;
+
+                        const imgRatio = img.naturalWidth / img.naturalHeight;
+                        const boxRatio = dw / dh;
+
+                        if (preset.fit === 'contain') {
+                            ctx.fillStyle = '#111';
+                            ctx.fillRect(dx, dy, dw, dh);
+                            let rw = dw, rh = dh, ox = dx, oy = dy;
+                            if (imgRatio > boxRatio) {
+                                rh = dw / imgRatio;
+                                oy = dy + (dh - rh) / 2;
+                            } else {
+                                rw = dh * imgRatio;
+                                ox = dx + (dw - rw) / 2;
+                            }
+                            ctx.drawImage(img, ox, oy, rw, rh);
+                        } else {
+                            let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+                            if (imgRatio > boxRatio) {
+                                sw = img.naturalHeight * boxRatio;
+                                sx = (img.naturalWidth - sw) / 2;
+                            } else {
+                                sh = img.naturalWidth / boxRatio;
+                                sy = (img.naturalHeight - sh) / 2;
+                            }
+                            ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+                        }
+                    });
+                });
+
+                // 列底線
+                ctx.strokeStyle = '#444';
+                ctx.beginPath();
+                ctx.moveTo(rx, ry + rowRect.height);
+                ctx.lineTo(rx + rowRect.width, ry + rowRect.height);
+                ctx.stroke();
+            });
+
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            link.download = `tier-list-${dateStr}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            setStatus('已匯出 PNG 圖片');
+        });
+
+        applySizePreset(sizePresetSelect.value);
+        loadState();
     </script>
 </body>
 </html>
