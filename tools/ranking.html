@@ -27,7 +27,19 @@
             margin: 0;
         }
 
-        h1 { margin: 0 0 16px; font-size: 26px; }
+        h1 {
+            margin: 0 0 16px;
+            font-size: 26px;
+            padding: 4px 14px;
+            border-radius: 6px;
+            outline: none;
+            cursor: text;
+            text-align: center;
+        }
+        h1:focus {
+            background: #252525;
+            box-shadow: inset 0 0 0 2px #4da6ff;
+        }
 
         /* 控制列 */
         .controls {
@@ -75,7 +87,7 @@
         .status-text {
             font-size: 12px;
             color: #999;
-            margin-bottom: 10px;
+            margin: 14px 0 10px;
             width: 95%;
             max-width: 1280px;
             display: flex;
@@ -168,7 +180,7 @@
             max-width: 1280px;
             min-height: 140px;
             background: #2a2a2a;
-            margin-top: 24px;
+            margin-top: 0;
             padding: 15px;
             display: flex;
             flex-wrap: wrap;
@@ -254,31 +266,7 @@
 </head>
 <body>
 
-    <h1>Tier List Maker</h1>
-
-    <div class="controls">
-        <div class="control-group">
-            <label for="file-input" class="btn btn-primary">+ 新增圖片</label>
-            <input type="file" id="file-input" accept="image/*" multiple>
-
-            <select id="size-preset" class="btn" title="圖片顯示比例">
-                <option value="wide">橫式卡片 (256×120)</option>
-                <option value="square">標準方塊 (110×110)</option>
-                <option value="contain">完整顯示不裁切 (自適應寬度)</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <button type="button" id="btn-export" class="btn btn-primary">匯出 PNG</button>
-            <button type="button" id="btn-reset-tiers" class="btn">全部退回候選區</button>
-            <button type="button" id="btn-clear-all" class="btn btn-danger">清空全部</button>
-        </div>
-    </div>
-
-    <div class="status-text">
-        <span>提示：可拖曳圖片到任意位置插入排序；雙擊或點擊左側 S/A/B/C/D 可自訂名稱。</span>
-        <span id="save-status">就緒</span>
-    </div>
+    <h1 id="page-title" contenteditable="true">Tier List Maker</h1>
 
     <div class="tier-container" id="tier-container">
         <div class="tier-row">
@@ -317,6 +305,30 @@
         </div>
     </div>
 
+    <div class="status-text">
+        <span>提示：可拖曳圖片到任意位置插入排序；雙擊或點擊左側 S/A/B/C/D 可自訂名稱。</span>
+        <span id="save-status">就緒</span>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="file-input" class="btn btn-primary">+ 新增圖片</label>
+            <input type="file" id="file-input" accept="image/*" multiple>
+
+            <select id="size-preset" class="btn" title="圖片顯示比例">
+                <option value="wide">橫式卡片 (256×120)</option>
+                <option value="square">標準方塊 (110×110)</option>
+                <option value="contain">完整顯示不裁切 (自適應寬度)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <button type="button" id="btn-export" class="btn btn-primary">匯出 PNG</button>
+            <button type="button" id="btn-reset-tiers" class="btn">全部退回候選區</button>
+            <button type="button" id="btn-clear-all" class="btn btn-danger">清空全部</button>
+        </div>
+    </div>
+
     <div id="item-bank"></div>
 
     <script>
@@ -328,6 +340,7 @@
         };
 
         const fileInput = document.getElementById('file-input');
+        const pageTitleEl = document.getElementById('page-title');
         const itemBank = document.getElementById('item-bank');
         const sizePresetSelect = document.getElementById('size-preset');
         const saveStatusEl = document.getElementById('save-status');
@@ -549,6 +562,7 @@
             });
 
             const state = {
+                title: pageTitleEl.textContent,
                 preset: sizePresetSelect.value,
                 labels,
                 zones
@@ -568,6 +582,9 @@
 
             try {
                 const state = JSON.parse(raw);
+                if (typeof state.title === 'string' && state.title.trim()) {
+                    pageTitleEl.textContent = state.title;
+                }
                 if (state.preset && SIZE_PRESETS[state.preset]) {
                     sizePresetSelect.value = state.preset;
                     applySizePreset(state.preset);
@@ -608,6 +625,14 @@
             saveState();
         });
 
+        pageTitleEl.addEventListener('input', saveState);
+        pageTitleEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                pageTitleEl.blur();
+            }
+        });
+
         document.querySelectorAll('.main-label').forEach((el) => {
             el.addEventListener('input', saveState);
         });
@@ -634,14 +659,26 @@
             const scale = 2;
             const width = Math.ceil(rect.width);
             const height = Math.ceil(rect.height);
+            const titleHeight = 56;
+            const titleText = pageTitleEl.textContent.trim() || 'Tier List Maker';
 
             const canvas = document.createElement('canvas');
             canvas.width = width * scale;
-            canvas.height = height * scale;
+            canvas.height = (height + titleHeight) * scale;
             const ctx = canvas.getContext('2d');
             ctx.scale(scale, scale);
 
-            // 背景
+            // 標題區背景與文字
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, width, titleHeight);
+            ctx.fillStyle = '#f0f0f0';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(titleText, width / 2, titleHeight / 2);
+
+            // 移至等級表格起點並繪製背景
+            ctx.translate(0, titleHeight);
             ctx.fillStyle = '#1f1f1f';
             ctx.fillRect(0, 0, width, height);
 
