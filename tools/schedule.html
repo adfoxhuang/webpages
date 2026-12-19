@@ -53,7 +53,8 @@
         }
         .control-row { display: flex; gap: 20px; align-items: flex-end; width: 100%; }
         .input-group { display: flex; flex-direction: column; gap: 8px; flex: 1; }
-        .section-title { font-weight: bold; border-left: 4px solid var(--primary-color); padding-left: 10px; }
+        .section-title { font-weight: bold; border-left: 4px solid var(--primary-color); padding-left: 10px; display: flex; align-items: center; gap: 8px; }
+        .live-hint { font-size: 13px; font-weight: normal; color: var(--text-sub); }
         
         input, select, textarea { 
             padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; 
@@ -65,11 +66,27 @@
         .btn-note { background: #f39c12; }
         .btn-title { background: #673ab7; }
         .btn-export { background: #27ae60; }
+        .btn-copy { background: #2980b9; }
+        .btn-clear { background: #c0392b; }
         .btn-theme { background: #555555; }
         .edit-col { width: 60px; text-align: center; }
-        .btn-edit { background: transparent; color: var(--text-main); padding: 2px 5px; font-size: 16px; border: none; }
-        .btn-save { background: transparent; color: #e67e22; padding: 2px 5px; font-size: 16px; border: none; }
+        .row-actions {
+            position: absolute; right: 4px; top: 4px;
+            display: flex; gap: 2px; opacity: 0.45; transition: opacity 0.15s;
+        }
+        tr:hover .row-actions, .row-actions.editing { opacity: 1; }
+        .btn-action, .btn-edit, .btn-save {
+            background: rgba(0, 0, 0, 0.08); color: var(--text-main);
+            padding: 2px 6px; font-size: 14px; border: none; border-radius: 4px; line-height: 1.2;
+        }
+        body.dark-theme .btn-action, body.dark-theme .btn-edit, body.dark-theme .btn-save {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .btn-action:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+        .btn-save { color: #e67e22; }
+        .btn-delete { color: #e74c3c; }
         button:hover { opacity: 0.8; transform: translateY(-2px); }
+        button:disabled:hover { opacity: 0.3; transform: none; }
 
         /* 表格容器與寬度控制 */
         .table-container { 
@@ -132,10 +149,9 @@
         <div class="control-row" style="align-items: stretch;">
             <div style="display: flex; flex-direction: column; gap: 15px; flex: 1.2;">
                 <div class="input-group">
-                    <div class="section-title">表格標題編輯</div>
+                    <div class="section-title">表格標題編輯 <span class="live-hint">即時更新</span></div>
                     <div class="row-inputs" style="display: flex; flex-direction: column; gap: 5px;">
                         <input type="text" id="titleInput" placeholder="輸入自訂標題...">
-                        <button class="btn-title" onclick="updateTitle()">更新標題</button>
                     </div>
                 </div>
 
@@ -151,7 +167,7 @@
                                 <option value="🌙" selected>🌙</option>
                             </select>
                         </div>
-                        <input type="text" id="contentInput" placeholder="紀錄內容...">
+                        <input type="text" id="contentInput" placeholder="紀錄內容（按 Enter 新增）...">
                         <button class="btn-add" onclick="addRow()">新增資料</button>
                     </div>
                 </div>
@@ -160,17 +176,18 @@
             <div style="border-left: 1px solid var(--border-color); margin: 0 15px;"></div>
 
             <div class="input-group" style="flex: 1;">
-                <div class="section-title">整體備註</div>
+                <div class="section-title">整體備註 <span class="live-hint">即時更新</span></div>
                 <textarea id="noteInput" placeholder="輸入備註..." style="flex: 1; resize: none;"></textarea>
-                <button class="btn-note" onclick="updateNote()">更新備註</button>
             </div>
         </div>
 
         <hr style="width: 100%; border: 0; border-top: 1px solid var(--border-color); margin: 5px 0;">
 
-        <div class="control-row">
+        <div class="control-row" style="gap: 12px;">
             <button class="btn-theme" style="flex: 1;" onclick="toggleTheme()">🌓 亮/暗模式</button>
+            <button class="btn-copy" id="btnCopy" style="flex: 1;" onclick="copyImage()">📋 複製圖片</button>
             <button class="btn-export" style="flex: 1;" onclick="exportToImage()">透明背景導出</button>
+            <button class="btn-clear" onclick="clearAll()">清空資料</button>
         </div>
     </div>
 
@@ -196,18 +213,94 @@
     </div>
 
     <script>
-        let rowCount = 0;
+        const STORAGE_KEY = 'schedule_tool_state_v1';
+        let state = {
+            title: '',
+            note: '',
+            items: []
+        };
 
-        // 初始化：設定目前週數標題
-        window.onload = function() {
+        function getDefaultTitle() {
             const now = new Date();
             const year = now.getFullYear();
             const week = getWeekNumber(now);
-            const defaultTitle = `[${year} Week ${week}]`;
-            document.getElementById('tableMainTitle').textContent = defaultTitle;
-            
+            return `[${year} Week ${week}]`;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('無法儲存至 localStorage:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.items)) {
+                    return {
+                        title: typeof parsed.title === 'string' ? parsed.title : '',
+                        note: typeof parsed.note === 'string' ? parsed.note : '',
+                        items: parsed.items
+                    };
+                }
+            } catch (e) {
+                console.warn('讀取 localStorage 失敗:', e);
+            }
+            return null;
+        }
+
+        // 初始化：載入暫存或設定目前週數標題
+        window.onload = function() {
+            const now = new Date();
+            const saved = loadState();
+            if (saved) {
+                state = saved;
+            } else {
+                state.title = getDefaultTitle();
+            }
+
+            const titleInput = document.getElementById('titleInput');
+            const noteInput = document.getElementById('noteInput');
+            const contentInput = document.getElementById('contentInput');
+
+            titleInput.value = state.title;
+            noteInput.value = state.note;
+
+            // 即時同步標題與備註
+            titleInput.addEventListener('input', () => {
+                state.title = titleInput.value;
+                document.getElementById('tableMainTitle').textContent = state.title.trim() || getDefaultTitle();
+                saveState();
+            });
+            titleInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.isComposing) {
+                    e.preventDefault();
+                    titleInput.blur();
+                }
+            });
+
+            noteInput.addEventListener('input', () => {
+                state.note = noteInput.value;
+                const cell = document.getElementById('mainNoteCell');
+                if (cell) cell.textContent = state.note.trim() || '尚未輸入備註';
+                saveState();
+            });
+
+            // 紀錄內容按 Enter 直接新增（避開中文選字 Enter）
+            contentInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.isComposing) {
+                    e.preventDefault();
+                    addRow();
+                }
+            });
+
             // 預設將日期輸入框設為今天
             document.getElementById('dateInput').valueAsDate = now;
+            renderTable();
         };
 
         // 計算 ISO 週數的函數
@@ -223,15 +316,93 @@
             document.body.classList.toggle('dark-theme');
         }
 
-        function updateTitle() {
-            const val = document.getElementById('titleInput').value.trim();
-            if (val) {
-                document.getElementById('tableMainTitle').textContent = val;
-                document.getElementById('titleInput').value = "";
-            }
+        function commitActiveEdits() {
+            const rows = document.querySelectorAll('#dataTable tbody tr');
+            let changed = false;
+            rows.forEach((row, index) => {
+                const saveBtn = row.querySelector('.btn-save');
+                if (!saveBtn) return;
+                const span1 = row.cells[0].querySelector('span');
+                const span2 = row.cells[1].querySelector('span');
+                if (state.items[index]) {
+                    state.items[index].dateText = span1.textContent.trim();
+                    state.items[index].content = span2.textContent.trim();
+                    changed = true;
+                }
+                span1.setAttribute('contenteditable', 'false');
+                span2.setAttribute('contenteditable', 'false');
+                span1.style.background = '';
+                span2.style.background = '';
+                saveBtn.textContent = '✎';
+                saveBtn.className = 'btn-edit';
+                saveBtn.parentNode.classList.remove('editing');
+            });
+            if (changed) saveState();
+        }
+
+        function renderTable() {
+            document.getElementById('tableMainTitle').textContent = state.title.trim() || getDefaultTitle();
+            const tbody = document.querySelector('#dataTable tbody');
+            tbody.innerHTML = '';
+
+            state.items.forEach((item, index) => {
+                const newRow = tbody.insertRow();
+
+                const cell1 = newRow.insertCell(0);
+                cell1.style.position = 'relative';
+                const span1 = document.createElement('span');
+                span1.textContent = item.dateText;
+                cell1.appendChild(span1);
+
+                const cell2 = newRow.insertCell(1);
+                cell2.style.position = 'relative';
+                const span2 = document.createElement('span');
+                span2.textContent = item.content;
+                cell2.appendChild(span2);
+
+                const actions = document.createElement('div');
+                actions.className = 'row-actions';
+
+                const upBtn = document.createElement('button');
+                upBtn.className = 'btn-action';
+                upBtn.textContent = '↑';
+                upBtn.title = '上移';
+                upBtn.disabled = index === 0;
+                upBtn.onclick = () => moveRow(index, -1);
+
+                const downBtn = document.createElement('button');
+                downBtn.className = 'btn-action';
+                downBtn.textContent = '↓';
+                downBtn.title = '下移';
+                downBtn.disabled = index === state.items.length - 1;
+                downBtn.onclick = () => moveRow(index, 1);
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'btn-edit';
+                editBtn.textContent = '✎';
+                editBtn.title = '編輯';
+                editBtn.onclick = () => toggleEdit(editBtn, index);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-action btn-delete';
+                deleteBtn.textContent = '✕';
+                deleteBtn.title = '刪除';
+                deleteBtn.onclick = () => deleteRow(index);
+
+                actions.append(upBtn, downBtn, editBtn, deleteBtn);
+                cell2.appendChild(actions);
+
+                if (index === 0) {
+                    const cell3 = newRow.insertCell(2);
+                    cell3.id = 'mainNoteCell';
+                    cell3.rowSpan = state.items.length;
+                    cell3.textContent = state.note.trim() || '尚未輸入備註';
+                }
+            });
         }
 
         function addRow() {
+            commitActiveEdits();
             const dateVal = document.getElementById('dateInput').value;
             const emoji = document.getElementById('timeSelect').value;
             const contentVal = document.getElementById('contentInput').value.trim();
@@ -240,84 +411,155 @@
             const dateObj = new Date(dateVal);
             const fullDateString = `${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')} (${["日", "一", "二", "三", "四", "五", "六"][dateObj.getDay()]})${emoji}`;
 
-            const tbody = document.querySelector("#dataTable tbody");
-            const newRow = tbody.insertRow(); 
-            rowCount++;
-
-            const cell1 = newRow.insertCell(0);
-            cell1.style.position = "relative";
-            cell1.innerHTML = `<span>${fullDateString}</span>`;
-
-            const cell2 = newRow.insertCell(1);
-            cell2.style.position = "relative";
-            cell2.innerHTML = `<span>${contentVal}</span> <button class="btn-edit" onclick="toggleEdit(this)" style="position: absolute; right: 5px; top: 5px; cursor: pointer;">✎</button>`;
-
-            if (rowCount === 1) {
-                const cell3 = newRow.insertCell(2);
-                cell3.id = "mainNoteCell";
-                cell3.rowSpan = 1;
-                cell3.textContent = "尚未輸入備註";
-            } else {
-                document.getElementById("mainNoteCell").rowSpan = rowCount;
-            }
-            document.getElementById('contentInput').value = "";
+            state.items.push({
+                dateText: fullDateString,
+                content: contentVal
+            });
+            saveState();
+            renderTable();
+            document.getElementById('contentInput').value = '';
         }
 
-        function toggleEdit(btn) {
-            const row = btn.parentNode.parentNode;
+        function moveRow(index, direction) {
+            commitActiveEdits();
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= state.items.length) return;
+            const temp = state.items[index];
+            state.items[index] = state.items[targetIndex];
+            state.items[targetIndex] = temp;
+            saveState();
+            renderTable();
+        }
+
+        function deleteRow(index) {
+            commitActiveEdits();
+            state.items.splice(index, 1);
+            saveState();
+            renderTable();
+        }
+
+        function clearAll() {
+            if (!confirm('確定要清空目前的標題、備註與所有紀錄嗎？')) return;
+            state = {
+                title: getDefaultTitle(),
+                note: '',
+                items: []
+            };
+            document.getElementById('titleInput').value = state.title;
+            document.getElementById('noteInput').value = '';
+            document.getElementById('contentInput').value = '';
+            saveState();
+            renderTable();
+        }
+
+        function toggleEdit(btn, index) {
+            const row = btn.closest('tr');
             const span1 = row.cells[0].querySelector('span');
             const span2 = row.cells[1].querySelector('span');
             const spans = [span1, span2];
 
-            if (btn.textContent === "✎") {
+            if (btn.textContent === '✎') {
+                commitActiveEdits();
                 spans.forEach(s => {
-                    s.setAttribute("contenteditable", "true");
-                    s.style.background = "#fff9c4";
+                    s.setAttribute('contenteditable', 'true');
+                    s.style.background = '#fff9c4';
                 });
-                btn.textContent = "✔";
-                btn.className = "btn-save";
+                btn.textContent = '✔';
+                btn.className = 'btn-save';
+                btn.title = '儲存';
+                btn.parentNode.classList.add('editing');
+                span2.focus();
             } else {
                 spans.forEach(s => {
-                    s.setAttribute("contenteditable", "false");
-                    s.style.background = "";
+                    s.setAttribute('contenteditable', 'false');
+                    s.style.background = '';
                 });
-                btn.textContent = "✎";
-                btn.className = "btn-edit";
+                if (state.items[index]) {
+                    state.items[index].dateText = span1.textContent.trim();
+                    state.items[index].content = span2.textContent.trim();
+                    saveState();
+                }
+                btn.textContent = '✎';
+                btn.className = 'btn-edit';
+                btn.title = '編輯';
+                btn.parentNode.classList.remove('editing');
             }
         }
 
-        function updateNote() {
-            const noteVal = document.getElementById('noteInput').value.trim();
-            const cell = document.getElementById("mainNoteCell");
-            if (cell) cell.textContent = noteVal || "尚未輸入備註";
+        function getExportFilename() {
+            const rawTitle = (state.title || '').trim();
+            const safeTitle = rawTitle
+                .replace(/^\[|\]$/g, '')
+                .replace(/[\\/:*?"<>|]+/g, '')
+                .trim()
+                .replace(/\s+/g, '_');
+            return safeTitle ? `${safeTitle}.png` : `紀錄報表_${new Date().getTime()}.png`;
         }
 
-        function exportToImage() {
-            const element = document.getElementById('captureArea');
-            const editBtns = document.querySelectorAll('.btn-edit, .btn-save');
+        function captureTableCanvas() {
+            // 導出前自動結束所有編輯狀態，避免黃底被截進圖片
+            commitActiveEdits();
 
-            // 隱藏所有編輯按鈕
-            editBtns.forEach(btn => btn.style.display = 'none');
+            const element = document.getElementById('captureArea');
+            const actionBars = document.querySelectorAll('.row-actions');
+            actionBars.forEach(bar => bar.style.display = 'none');
 
             const originalBg = element.style.background;
             const originalShadow = element.style.boxShadow;
-            element.style.background = "transparent";
-            element.style.boxShadow = "none";
+            element.style.background = 'transparent';
+            element.style.boxShadow = 'none';
 
-            html2canvas(element, { 
-                scale: 3, 
-                backgroundColor: null, 
-                useCORS: true 
-            }).then(canvas => {
+            return html2canvas(element, {
+                scale: 3,
+                backgroundColor: null,
+                useCORS: true
+            }).finally(() => {
                 element.style.background = originalBg;
                 element.style.boxShadow = originalShadow;
-                // 恢復顯示
-                editBtns.forEach(btn => btn.style.display = '');
+                actionBars.forEach(bar => bar.style.display = '');
+            });
+        }
 
+        function exportToImage() {
+            captureTableCanvas().then(canvas => {
                 const link = document.createElement('a');
-                link.href = canvas.toDataURL("image/png");
-                link.download = `紀錄報表_${new Date().getTime()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.download = getExportFilename();
                 link.click();
+            });
+        }
+
+        function copyImage() {
+            const btn = document.getElementById('btnCopy');
+            const originalText = btn.textContent;
+            if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+                alert('目前瀏覽器不支援直接複製圖片，請改用「透明背景導出」。');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = '產生中...';
+            captureTableCanvas().then(canvas => {
+                return new Promise((resolve, reject) => {
+                    canvas.toBlob(blob => {
+                        if (!blob) return reject(new Error('toBlob failed'));
+                        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+                            .then(resolve)
+                            .catch(reject);
+                    }, 'image/png');
+                });
+            }).then(() => {
+                btn.textContent = '✔ 已複製！';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }, 1500);
+            }).catch(err => {
+                console.error('複製圖片失敗:', err);
+                btn.textContent = '複製失敗';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }, 1500);
             });
         }
     </script>
