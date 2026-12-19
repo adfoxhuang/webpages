@@ -9,6 +9,8 @@
             --tier-label-width: 80px;
             --item-width: 256px;
             --item-height: 120px;
+            --bank-item-width: 320px;
+            --bank-item-height: 150px;
             --img-width: 100%;
             --item-fit: cover;
             --item-bg: #111;
@@ -218,6 +220,10 @@
             flex-shrink: 0;
             user-select: none;
         }
+        #item-bank .item-card {
+            width: var(--bank-item-width);
+            height: var(--bank-item-height);
+        }
         .item-card:active { cursor: grabbing; }
         .item-card.dragging { opacity: 0.45; }
 
@@ -335,9 +341,9 @@
     <script>
         const STORAGE_KEY = 'tier_list_maker_state_v1';
         const SIZE_PRESETS = {
-            wide: { width: '256px', height: '120px', imgWidth: '100%', fit: 'cover', bg: '#111' },
-            square: { width: '110px', height: '110px', imgWidth: '100%', fit: 'cover', bg: '#111' },
-            contain: { width: 'auto', height: '120px', imgWidth: 'auto', fit: 'contain', bg: 'transparent' }
+            wide: { width: '256px', height: '120px', bankWidth: '320px', bankHeight: '150px', imgWidth: '100%', fit: 'cover', bg: '#111' },
+            square: { width: '110px', height: '110px', bankWidth: '150px', bankHeight: '150px', imgWidth: '100%', fit: 'cover', bg: '#111' },
+            contain: { width: 'auto', height: '120px', bankWidth: 'auto', bankHeight: '160px', imgWidth: 'auto', fit: 'contain', bg: 'transparent' }
         };
 
         const fileInput = document.getElementById('file-input');
@@ -364,6 +370,8 @@
             const root = document.documentElement.style;
             root.setProperty('--item-width', preset.width);
             root.setProperty('--item-height', preset.height);
+            root.setProperty('--bank-item-width', preset.bankWidth);
+            root.setProperty('--bank-item-height', preset.bankHeight);
             root.setProperty('--img-width', preset.imgWidth);
             root.setProperty('--item-fit', preset.fit);
             root.setProperty('--item-bg', preset.bg);
