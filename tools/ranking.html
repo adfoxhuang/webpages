@@ -9,7 +9,9 @@
             --tier-label-width: 80px;
             --item-width: 256px;
             --item-height: 120px;
+            --img-width: 100%;
             --item-fit: cover;
+            --item-bg: #111;
         }
 
         * { box-sizing: border-box; }
@@ -196,10 +198,11 @@
             position: relative;
             width: var(--item-width);
             height: var(--item-height);
+            max-width: 100%;
             cursor: grab;
             border-radius: 4px;
             overflow: hidden;
-            background: #111;
+            background: var(--item-bg);
             flex-shrink: 0;
             user-select: none;
         }
@@ -211,8 +214,9 @@
         .item-card.drop-after { box-shadow: 4px 0 0 0 #4da6ff; }
 
         .item {
-            width: 100%;
+            width: var(--img-width);
             height: 100%;
+            max-width: 100%;
             object-fit: var(--item-fit);
             display: block;
             pointer-events: none;
@@ -260,7 +264,7 @@
             <select id="size-preset" class="btn" title="圖片顯示比例">
                 <option value="wide">橫式卡片 (256×120)</option>
                 <option value="square">標準方塊 (110×110)</option>
-                <option value="contain">完整顯示不裁切 (180×120)</option>
+                <option value="contain">完整顯示不裁切 (自適應寬度)</option>
             </select>
         </div>
 
@@ -318,9 +322,9 @@
     <script>
         const STORAGE_KEY = 'tier_list_maker_state_v1';
         const SIZE_PRESETS = {
-            wide: { width: 256, height: 120, fit: 'cover' },
-            square: { width: 110, height: 110, fit: 'cover' },
-            contain: { width: 180, height: 120, fit: 'contain' }
+            wide: { width: '256px', height: '120px', imgWidth: '100%', fit: 'cover', bg: '#111' },
+            square: { width: '110px', height: '110px', imgWidth: '100%', fit: 'cover', bg: '#111' },
+            contain: { width: 'auto', height: '120px', imgWidth: 'auto', fit: 'contain', bg: 'transparent' }
         };
 
         const fileInput = document.getElementById('file-input');
@@ -344,9 +348,11 @@
         function applySizePreset(presetKey) {
             const preset = SIZE_PRESETS[presetKey] || SIZE_PRESETS.wide;
             const root = document.documentElement.style;
-            root.setProperty('--item-width', `${preset.width}px`);
-            root.setProperty('--item-height', `${preset.height}px`);
+            root.setProperty('--item-width', preset.width);
+            root.setProperty('--item-height', preset.height);
+            root.setProperty('--img-width', preset.imgWidth);
             root.setProperty('--item-fit', preset.fit);
+            root.setProperty('--item-bg', preset.bg);
         }
 
         function createItemCard(src, id = generateId()) {
@@ -665,17 +671,7 @@
                         const boxRatio = dw / dh;
 
                         if (preset.fit === 'contain') {
-                            ctx.fillStyle = '#111';
-                            ctx.fillRect(dx, dy, dw, dh);
-                            let rw = dw, rh = dh, ox = dx, oy = dy;
-                            if (imgRatio > boxRatio) {
-                                rh = dw / imgRatio;
-                                oy = dy + (dh - rh) / 2;
-                            } else {
-                                rw = dh * imgRatio;
-                                ox = dx + (dw - rw) / 2;
-                            }
-                            ctx.drawImage(img, ox, oy, rw, rh);
+                            ctx.drawImage(img, dx, dy, dw, dh);
                         } else {
                             let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
                             if (imgRatio > boxRatio) {
