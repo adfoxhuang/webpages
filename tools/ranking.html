@@ -418,19 +418,43 @@
             });
         }
 
+        function getExistingImageSrcs() {
+            return new Set([...document.querySelectorAll('.item-card img')].map((img) => img.src));
+        }
+
         async function handleFiles(files) {
             const imageFiles = [...files].filter((f) => f.type.startsWith('image/'));
             if (imageFiles.length === 0) return;
 
+            const existingSrcs = getExistingImageSrcs();
+            let addedCount = 0;
+            let skippedCount = 0;
+
             for (const file of imageFiles) {
                 try {
                     const dataUrl = await readFileAsDataUrl(file);
+                    if (existingSrcs.has(dataUrl)) {
+                        skippedCount += 1;
+                        continue;
+                    }
+                    existingSrcs.add(dataUrl);
                     itemBank.appendChild(createItemCard(dataUrl));
+                    addedCount += 1;
                 } catch {
                     setStatus('部分圖片讀取失敗');
                 }
             }
-            saveState();
+
+            if (addedCount > 0) {
+                saveState();
+            }
+            if (skippedCount > 0) {
+                setStatus(
+                    addedCount > 0
+                        ? `已新增 ${addedCount} 張圖片（略過 ${skippedCount} 張重複）`
+                        : `已略過 ${skippedCount} 張重複圖片`
+                );
+            }
         }
 
         fileInput.addEventListener('change', async (e) => {
@@ -559,11 +583,16 @@
                 }
 
                 if (state.zones) {
+                    const restoredSrcs = new Set();
                     dropZones.forEach((zone, index) => {
                         const key = zone.id === 'item-bank' ? 'bank' : (zone.dataset.rank || `zone-${index}`);
                         const srcs = state.zones[key];
                         if (Array.isArray(srcs)) {
-                            srcs.forEach((src) => zone.appendChild(createItemCard(src)));
+                            srcs.forEach((src) => {
+                                if (restoredSrcs.has(src)) return;
+                                restoredSrcs.add(src);
+                                zone.appendChild(createItemCard(src));
+                            });
                         }
                     });
                 }
