@@ -1,99 +1,191 @@
-<html>
-<meta charset="utf-8">
-<body style="padding:8px; font-family:'微軟正黑體'; font-size: 24px;">
-<font style="font-size:40px;">「簡易單字卡」檔案匯入說明</font><br/>
-<br/>
-<span style="font-size: x-large;">(可以先把現有的單字卡匯出一次，打開看看檔案內容應該就知道怎麼做了，以下是詳細說明及注意事項)</span><br/>
-<br/>
-<span style="font-size: 28px;"><a href="#bookmark1">1.完整欄位匯入</a></span><br/>
-<span style="font-size: 28px;"><a href="#bookmark2">2.簡易欄位匯入</a></span><br/>
-<span style="font-size: 28px;"><a href="#bookmark3">3.亂碼問題</a></span><br/>
-<br/>
-<hr>
-<div id="bookmark1">
-</div>
-<span style="font-size: 32px;"><b>●完整欄位匯入</b></span><br/>
-<br/>
-<span >一張單字卡的完整內容共有7個欄位：</span><br/>
-<br/>
-<span >(1) 正面大標題、(2) 正面小標題、(3) 正面描述</span><br/>
-<span >(4) 反面大標題、(5) 反面小標題、(6) 反面描述</span><br/>
-<span >(7) 卡片標籤</span><br/>
-<br/>
-<span >在文字編輯器中把7個欄位用逗號分隔，打在同一行，就是一筆單字卡的匯入資料
-<br/>(多個標籤則用 # 分隔)：</span><br/>
-<br/>
-<span face="標楷體" style="color: red; font-size: 24px;"><b>大標題1,小標題1,描述1,大標題2,小標題2,描述2,標籤1#標籤2</b></span><br/>
-<br/>
-<span >匯入會是如下的結果：</span><br/>
-<br/>
-<div class="separator" style="clear: both; text-align: left;">
-<a href="https://2.bp.blogspot.com/-Bwl1KkTVHTQ/W8RT7o1ewKI/AAAAAAAAHDY/gxNQjZX2j_w26Om7yDesU9oMXRaUoUJxACLcBGAs/s1600/Screenshot_2018-10-15-16-38-36-787_org.adfoxhuang.simpleflashcardsmaker.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="945" data-original-width="720" height="640" src="https://2.bp.blogspot.com/-Bwl1KkTVHTQ/W8RT7o1ewKI/AAAAAAAAHDY/gxNQjZX2j_w26Om7yDesU9oMXRaUoUJxACLcBGAs/s640/Screenshot_2018-10-15-16-38-36-787_org.adfoxhuang.simpleflashcardsmaker.png" width="484" /></a></div>
-<br/>
-<div class="separator" style="clear: both; text-align: left;">
-<a href="https://3.bp.blogspot.com/-ofZr2Apj7n4/W8RUJQ8ftGI/AAAAAAAAHDg/A84rJTj26TgepE4M0xzZWfCHD5Rf3dkYwCLcBGAs/s1600/Screenshot_2018-10-15-16-38-25-856_org.adfoxhuang.simpleflashcardsmaker.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="918" data-original-width="720" height="640" src="https://3.bp.blogspot.com/-ofZr2Apj7n4/W8RUJQ8ftGI/AAAAAAAAHDg/A84rJTj26TgepE4M0xzZWfCHD5Rf3dkYwCLcBGAs/s640/Screenshot_2018-10-15-16-38-25-856_org.adfoxhuang.simpleflashcardsmaker.png" width="500" /></a></div>
-<br/>
-<br/><span >各個欄位的內容可以省略，但逗號要留著！</span><br/>
-<span face="標楷體" ><br/><b><span style="color: red;">大標題1,,,大標題2,小標題2,,&nbsp;</span></b>&nbsp; &nbsp; (O)</span><br/>
-<span face="標楷體" ><br/></span>
-<span face="標楷體" ><span face="標楷體" ><span style="color: red;"><b>大標題1,,,大標題2,小標題2</b></span>&nbsp; &nbsp; &nbsp; &nbsp;(X)</span></span><br/>
-<span face="標楷體" ><span face="標楷體" ><br/></span></span>
-<span >也就是當檔案裡一行文字出現 6 個逗號，便會進行完整欄位匯入。</span><br/>
-<br/>
-<hr>
-<div id="bookmark2"></div>
-<span style="font-size: 32px;"><b>●簡易欄位匯入</b></span><br/>
-<span ><br/>簡易欄位匯入只需要三個部分：兩個大標題與標籤：</span><br/>
-<br/>
-<span face="標楷體" style="color: red; font-size: 24px;"><b>大標題1,大標題2,標籤1#標籤2</b></span><br/>
-<br/>
-<span >匯入結果為：</span><br/>
-<br/>
-<div class="separator" style="clear: both; text-align: left;">
-<a href="https://4.bp.blogspot.com/-Y7SMGvXMmcw/W8RXm4xDoDI/AAAAAAAAHD0/_Cy6W8KK78MrfX8FNZTmZsPHiYqE2bQFACLcBGAs/s1600/Screenshot_20181015-170001.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="919" data-original-width="720" height="640" src="https://4.bp.blogspot.com/-Y7SMGvXMmcw/W8RXm4xDoDI/AAAAAAAAHD0/_Cy6W8KK78MrfX8FNZTmZsPHiYqE2bQFACLcBGAs/s640/Screenshot_20181015-170001.png" width="500" /></a></div>
-<br/>
-<div class="separator" style="clear: both; text-align: left;">
-<a href="https://3.bp.blogspot.com/-k3XNOJW0WG8/W8RXql43bXI/AAAAAAAAHD8/y5SqjvyF-YomfgGwemH0w1gLms6Te3ndACLcBGAs/s1600/Screenshot_20181015-170005.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="900" data-original-width="720" height="640" src="https://3.bp.blogspot.com/-k3XNOJW0WG8/W8RXql43bXI/AAAAAAAAHD8/y5SqjvyF-YomfgGwemH0w1gLms6Te3ndACLcBGAs/s640/Screenshot_20181015-170005.png" width="512" /></a></div>
-<br/>
-<br/>
-<span >當檔案裡一行文字出現 2 個逗號，便會進行簡易欄位匯入。</span><br/>
-<br/>
-<hr>
-<div id="bookmark3">
-</div>
-<span style="font-size: 32px;"><b>●亂碼問題</b></span><br/>
-<br/>
-<span >App 所匯出的檔案副檔名是「.csv」，在有安裝 Office 的電腦上編輯的話，或許會是預設以 Excel 開啟。</span><br/>
-<br/>
-<span >但使用 Excel 編輯會使之後的匯入變成亂碼。請使用 Windows 內建的記事本，或其他記事本軟體 (推薦Notepad++) 開啟。</span><br/>
-<br/>
-<span ><a href="https://notepad-plus-plus.org/">Notepad++官網連結</a></span><br/>
-<br/>
-<span >匯入手動建立的單字檔時，也須注意存檔時的檔案編碼必須為「UTF-8」。</span><br/>
-<br/>
-<span >使用 Windows 內建記事本，存檔時可在右下方選取編碼：</span><br/>
-<br/>
-<div class="separator" style="clear: both; text-align: left;">
-<span ><a href="https://2.bp.blogspot.com/-JS9korKUOA0/W8ROA1QLvQI/AAAAAAAAHCw/CWJRxiQKA50MtV_SnnykW-0FBVgpz4X5gCLcBGAs/s1600/qa_01.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="182" data-original-width="532" src="https://2.bp.blogspot.com/-JS9korKUOA0/W8ROA1QLvQI/AAAAAAAAHCw/CWJRxiQKA50MtV_SnnykW-0FBVgpz4X5gCLcBGAs/s1600/qa_01.png" /></a></span></div>
-<div class="separator" style="clear: both; text-align: center;">
-<br/></div>
-<div class="separator" style="clear: both; text-align: center;">
-<br/></div>
-<div class="separator" style="clear: both; text-align: left;">
-<span >使用 Notepad++ 時，在文件視窗右下角會顯示目前編碼：</span></div>
-<div class="separator" style="clear: both; text-align: left;">
-<br/></div>
-<div class="separator" style="clear: both; text-align: left;">
-<span ><a href="https://3.bp.blogspot.com/-6B8KeB-BaT0/W8ROiK5ZeGI/AAAAAAAAHC4/VI6JqZx4AxMIugppqxv67TiNVETAvhV2wCLcBGAs/s1600/qa_02.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="86" data-original-width="350" src="https://3.bp.blogspot.com/-6B8KeB-BaT0/W8ROiK5ZeGI/AAAAAAAAHC4/VI6JqZx4AxMIugppqxv67TiNVETAvhV2wCLcBGAs/s1600/qa_02.png" /></a></span></div>
-<div class="separator" style="clear: both; text-align: left;">
-<br/></div>
-<div class="separator" style="clear: both; text-align: left;">
-<span >並且可以使用上方工具列的「編碼」按鈕修改：</span></div>
-<div class="separator" style="clear: both; text-align: left;">
-<br/></div>
-<div class="separator" style="clear: both; text-align: left;">
-<span ><a href="https://3.bp.blogspot.com/-PGl1pYTH8To/W8RO1b3dNmI/AAAAAAAAHDA/5HsqzyeAQjI7m_1zyoXyYeqGfpsMUq4TACLcBGAs/s1600/qa_03.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="297" data-original-width="447" src="https://3.bp.blogspot.com/-PGl1pYTH8To/W8RO1b3dNmI/AAAAAAAAHDA/5HsqzyeAQjI7m_1zyoXyYeqGfpsMUq4TACLcBGAs/s1600/qa_03.png" /></a></span></div>
-<br/>
-<br/>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>「簡易單字卡」檔案匯入與匯出說明</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+      --code-bg: #f3f4f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin: 0 0 8px;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 28px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--border);
+    }
+    p.lead {
+      color: var(--muted);
+      margin-top: 0;
+    }
+    p.meta {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin: 0 0 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .tip {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--code-bg);
+      border-radius: 6px;
+    }
+    code {
+      padding: 2px 6px;
+      font-size: 0.92em;
+    }
+    pre {
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+    }
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .screenshots img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      margin-right: 16px;
+      font-weight: 500;
+    }
+    nav a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>「簡易單字卡」CSV 匯入與匯出說明</h1>
+    <p class="meta">最後修訂日期：2026/12/25 ｜ 適用版本：0.39.1</p>
+    <p class="lead">支援直接使用 Excel、Google 試算表或純文字編輯器編輯，App 會自動辨識常見檔案編碼（UTF-8、Big5、UTF-16 等）。</p>
+
+    <nav>
+      <a href="#simple">簡易格式（3 欄）</a>
+      <a href="#full">完整格式（7 欄）</a>
+      <a href="#notes">使用提醒</a>
+    </nav>
+
+    <div class="tip">
+      <strong>快速上手：</strong>建議先在 App 的設定中點一次「匯出至檔案」，直接用 Excel 或記事本打開匯出的 <code>.csv</code>，就能看到最完整的範本。
+    </div>
+
+    <section id="simple" class="card">
+      <h2>1. 簡易格式匯入（3 欄）</h2>
+      <p>如果只需要「正面大標題」、「背面大標題」與「標籤」，每一行寫 3 個欄位即可（無標籤時請保留第二個逗號）：</p>
+      <pre>apple,蘋果,
+banana,香蕉,水果#英文單字
+"Hello, world",你好，世界,例句</pre>
+      <ul>
+        <li><strong>欄位順序</strong>：<code>正面大標題, 背面大標題, 標籤</code>（多個標籤請用 <code>#</code> 分隔）</li>
+      </ul>
+      <div class="screenshots">
+        <a href="https://4.bp.blogspot.com/-Y7SMGvXMmcw/W8RXm4xDoDI/AAAAAAAAHD0/_Cy6W8KK78MrfX8FNZTmZsPHiYqE2bQFACLcBGAs/s1600/Screenshot_20181015-170001.png">
+          <img src="https://4.bp.blogspot.com/-Y7SMGvXMmcw/W8RXm4xDoDI/AAAAAAAAHD0/_Cy6W8KK78MrfX8FNZTmZsPHiYqE2bQFACLcBGAs/s640/Screenshot_20181015-170001.png" alt="簡易匯入正面效果" />
+        </a>
+        <a href="https://3.bp.blogspot.com/-k3XNOJW0WG8/W8RXql43bXI/AAAAAAAAHD8/y5SqjvyF-YomfgGwemH0w1gLms6Te3ndACLcBGAs/s1600/Screenshot_20181015-170005.png">
+          <img src="https://3.bp.blogspot.com/-k3XNOJW0WG8/W8RXql43bXI/AAAAAAAAHD8/y5SqjvyF-YomfgGwemH0w1gLms6Te3ndACLcBGAs/s640/Screenshot_20181015-170005.png" alt="簡易匯入背面效果" />
+        </a>
+      </div>
+    </section>
+
+    <section id="full" class="card">
+      <h2>2. 完整格式匯入（7 欄）</h2>
+      <p>一張單字卡完整內容共有 7 個欄位，順序如下：</p>
+      <table>
+        <thead>
+          <tr><th>欄位順序</th><th>對應內容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>第 1 欄</td><td>正面大標題</td></tr>
+          <tr><td>第 2 欄</td><td>正面小標題</td></tr>
+          <tr><td>第 3 欄</td><td>正面詳細說明</td></tr>
+          <tr><td>第 4 欄</td><td>背面大標題</td></tr>
+          <tr><td>第 5 欄</td><td>背面小標題</td></tr>
+          <tr><td>第 6 欄</td><td>背面詳細說明</td></tr>
+          <tr><td>第 7 欄</td><td>標籤（多個標籤用 <code>#</code> 分隔，如 <code>英文#旅遊</code>）</td></tr>
+        </tbody>
+      </table>
+      <p>範例（不需要的欄位可以留空，但請保留逗號維持 7 欄）：</p>
+      <pre>大標題1,小標題1,描述1,大標題2,小標題2,描述2,標籤1#標籤2
+大標題1,,,大標題2,小標題2,,</pre>
+      <div class="screenshots">
+        <a href="https://2.bp.blogspot.com/-Bwl1KkTVHTQ/W8RT7o1ewKI/AAAAAAAAHDY/gxNQjZX2j_w26Om7yDesU9oMXRaUoUJxACLcBGAs/s1600/Screenshot_2018-10-15-16-38-36-787_org.adfoxhuang.simpleflashcardsmaker.png">
+          <img src="https://2.bp.blogspot.com/-Bwl1KkTVHTQ/W8RT7o1ewKI/AAAAAAAAHDY/gxNQjZX2j_w26Om7yDesU9oMXRaUoUJxACLcBGAs/s640/Screenshot_2018-10-15-16-38-36-787_org.adfoxhuang.simpleflashcardsmaker.png" alt="完整匯入正面效果" />
+        </a>
+        <a href="https://3.bp.blogspot.com/-ofZr2Apj7n4/W8RUJQ8ftGI/AAAAAAAAHDg/A84rJTj26TgepE4M0xzZWfCHD5Rf3dkYwCLcBGAs/s1600/Screenshot_2018-10-15-16-38-25-856_org.adfoxhuang.simpleflashcardsmaker.png">
+          <img src="https://3.bp.blogspot.com/-ofZr2Apj7n4/W8RUJQ8ftGI/AAAAAAAAHDg/A84rJTj26TgepE4M0xzZWfCHD5Rf3dkYwCLcBGAs/s640/Screenshot_2018-10-15-16-38-25-856_org.adfoxhuang.simpleflashcardsmaker.png" alt="完整匯入背面效果" />
+        </a>
+      </div>
+    </section>
+
+    <section id="notes" class="card">
+      <h2>3. 使用提醒</h2>
+      <ul>
+        <li><strong>Excel / Google 試算表直接編輯沒問題</strong>：匯出的檔案第一行會附上中文欄位標題（匯入時會自動略過），內容包含逗號或換行時試算表會自動加上雙引號，App 可正常解析。</li>
+        <li><strong>正反面至少各一欄</strong>：匯入時每張卡片的正面與背面都必須至少有一個欄位有內容，否則該筆會自動略過。</li>
+        <li><strong>純文字手動換行</strong>：若在純文字編輯器中想在單一欄位內換行，除了用雙引號包住外，也相容輸入 <code>\n</code>。</li>
+        <li><strong>檔案編碼</strong>：匯出檔案已內含 UTF-8 BOM（Excel 直接開啟不亂碼）；匯入時也會自動判斷 UTF-8、Big5 等常見編碼。</li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>
